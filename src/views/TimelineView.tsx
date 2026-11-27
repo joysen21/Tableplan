@@ -1,11 +1,11 @@
 /** Zeitleiste (Gantt): Tische × Uhrzeit, Balken verschieben / Dauer ändern */
 import { useEffect, useRef, useState, type MouseEvent as RME, type PointerEvent as RPE } from 'react';
 import { hasAllergy } from '../domain/menu';
-import { Plus } from '../ui/icons';
+import { Link2, Plus } from '../ui/icons';
 import { canEdit } from '../domain/constants';
 import { statusInfo } from '../domain/statuses';
 import { StatusIcon } from '../ui/StatusIcon';
-import { byId, checkReservation, isBlocked, occupies, persons, resEnd, resStart } from '../domain/logic';
+import { byId, checkReservation, isBlocked, linkedTables, occupies, persons, resEnd, resStart, tableNames } from '../domain/logic';
 import type { Reservation } from '../domain/types';
 import { fmtDate, fromMin, nowMin, overlaps as overlapsRange, snap, today, toMin } from '../lib/time';
 import { useApp } from '../store/app';
@@ -39,6 +39,7 @@ export function TimelineView() {
   const scroller = useRef<HTMLDivElement>(null);
   const touchDrag = useRef(false);
   const [mark, setMark] = useState<string | null>(null);
+  const [hlGroup, setHlGroup] = useState<string | null>(null);
   useTick(60000);
   // Am Handy: solange ein Balken gezogen wird, darf die Geste nicht scrollen. Der Listener muss schon beim
   // Antippen hängen (nicht passiv), sonst entscheidet der Browser vorab fürs Scrollen.
@@ -143,14 +144,22 @@ export function TimelineView() {
 
   const Bar = ({ r, tid, lane = 0 }: { r: Reservation; tid: string; lane?: number }) => {
     const issues = checkReservation(d, r).filter(i => i.level === 'error' || i.text.includes('gesperrt') || i.text.includes('zu klein'));
+    const g = tid ? groupOf.get(r.id) : undefined;
     return (
-      <div className={'g-bar' + (issues.length ? ' conflict' : '')} data-res={r.id} onPointerDown={e => onBarDown(e, r, tid)}
+      <div className={'g-bar' + (issues.length ? ' conflict' : '') + (g ? ' linked' : '') + (g && g.key === hlGroup ? ' group-hl' : '')} data-res={r.id} onPointerDown={e => onBarDown(e, r, tid)}
+        onPointerEnter={g ? () => setHlGroup(g.key) : undefined} onPointerLeave={g ? () => setHlGroup(null) : undefined}
         title={`${r.name} · ${persons(r)}P · ${r.time}–${fromMin(resEnd(r))}${issues.length ? '\n' + issues.map(i => i.text).join('\n') : ''}`}
         style={{ left: x(resStart(r)), top: 4 + lane * LANE, width: Math.max(18, r.duration * PX - 2), background: statusInfo(d.venue, r).color }}>
-        <StatusIcon icon={statusInfo(d.venue, r).icon} size={12} />{r.stayId ? '⌂ ' : ''}{r.vip ? '★ ' : ''}{r.name} · {persons(r)}P{hasAllergy(r) ? ' ⚠' : ''}{edit && <span className="rs" />}
+        {g && <><Link2 className="g-link-ic" aria-label="zusammengelegt" /><span className="g-k">{tableNames(d, g.tableIds)}</span></>}<StatusIcon icon={statusInfo(d.venue, r).icon} size={12} />{r.stayId ? '⌂ ' : ''}{r.vip ? '★ ' : ''}{r.name} · {persons(r)}P{hasAllergy(r) ? ' ⚠' : ''}{edit && <span className="rs" />}
       </div>
     );
   };
+  // zusammengelegte Tische: Gruppe je Reservierung (transitiv, auch geteilte Tische mehrerer Zimmer)
+  const groupOf = new Map<string, { key: string; tableIds: string[] }>();
+  for (const r of dayRes) if (r.tableIds.length && occupies(r)) {
+    const ids = linkedTables(d, r).tableIds;
+    if (ids.length > 1) groupOf.set(r.id, { key: [...ids].sort().join('-'), tableIds: ids });
+  }
   const unassigned = dayRes.filter(r => !r.tableIds.length && r.serviceId === serviceId).sort((a, b) => resStart(a) - resStart(b));
   const lanes: Reservation[][] = [];
   for (const r of unassigned) { let l = lanes.find(L => resStart(r) >= resEnd(L[L.length - 1])); if (!l) lanes.push((l = [])); l.push(r); }
@@ -172,18 +181,25 @@ export function TimelineView() {
         {d.rooms.map(room => (
           <div key={room.id}>
             <div className="g-row group"><div className="g-label">{room.name}</div><div className="g-track" style={{ width: W }} /></div>
-            {d.tables.filter(tb => tb.roomId === room.id).map(tb => {
+            {d.tables.filter(tb => tb.roomId === room.id).map((tb, i, list) => {
               const bl = isBlocked(d, tb.id, ui.date, serviceId);
               const st = byId(d.stations, tb.stationId);
               // Geteilter Tisch (mehrere Hotelzimmer gleichzeitig): Balken in eigene Spuren untereinander
               const rows = laneOf(dayRes.filter(r => r.tableIds.includes(tb.id)));
               const n = Math.max(1, ...rows.map(([, l]) => l + 1));
+              const next = list[i + 1], nextRows = next ? laneOf(dayRes.filter(r => r.tableIds.includes(next.id))) : [];
+              const braces = rows.flatMap(([r, l]) => {
+                const nl = nextRows.find(([o]) => o.id === r.id)?.[1];
+                if (nl === undefined || !groupOf.get(r.id)?.tableIds.includes(next.id)) return [];
+                const top = 4 + l * LANE + 29, h = 38 + (n - 1) * LANE;
+                return [<span key={r.id} className={'g-brace' + (groupOf.get(r.id)!.key === hlGroup ? ' group-hl' : '')} style={{ left: x(resStart(r)) + 10, top, height: h - top + 5 + nl * LANE }} />];
+              });
               return (
                 <div key={tb.id} className={rowCls(tb.id)} data-table-id={tb.id} onClick={markRow(tb.id)} style={n > 1 ? { height: 38 + (n - 1) * LANE } : undefined}>
                   <div className="g-label"><i style={{ width: 8, height: 8, borderRadius: '50%', background: st?.color ?? 'transparent', display: 'inline-block' }} />
                     <b>{tb.name}</b><span className="muted">{tb.minPersons}–{tb.maxPersons}P</span>{bl && <span className="badge">gesperrt</span>}</div>
                   <div className="g-track" style={{ width: W, background: bl ? 'repeating-linear-gradient(45deg,transparent 0 8px,var(--panel2) 8px 16px)' : undefined }}>
-                    <Ticks />{nowLine}{rows.map(([r, l]) => <Bar key={r.id} r={r} tid={tb.id} lane={l} />)}
+                    <Ticks />{nowLine}{rows.map(([r, l]) => <Bar key={r.id} r={r} tid={tb.id} lane={l} />)}{braces}
                   </div>
                 </div>
               );

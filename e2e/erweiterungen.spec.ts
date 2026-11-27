@@ -272,8 +272,24 @@ test('Live-Plan: Zimmernummern am Tisch und in der Liste, Tisch dazunehmen nur i
   await expect(g).toContainText('Personen');
   await expect(g).toContainText('Reservierung');
   await expect(g.getByLabel('Menü summiert').or(g.getByText('Noch kein Menü gewählt'))).toBeVisible();
+  // Gruppen-Kasten: Tische als Chips mit Abtrennen, Plätze-Anzeige, Gruppe auflösen
+  await expect(g.locator('.gs-table')).toHaveCount(2);
+  await expect(g.locator('.gs-cap')).toContainText(/\d+ von \d+ Plätzen/);
+  await expect(g.getByRole('button', { name: /abtrennen$/ })).toHaveCount(2);
+  await expect(g.getByLabel('Tisch dazunehmen')).toBeVisible();
+  await expect(g.getByRole('button', { name: 'Gruppe auflösen' })).toBeVisible();
+  // im Plan: violetter Rahmen um die Gruppe mit Personen/Plätzen
+  await expect(page.locator('svg.plan .plan-group')).toHaveCount(1);
+  await expect(page.locator('svg.plan .plan-group-label')).toHaveAttribute('aria-label', /Zusammengelegt, \d+ \/ \d+ P/);
   await page.screenshot({ path: 'test-results/zusammengelegt.png' });
   await page.keyboard.press('Escape');
+
+  // Zeitleiste: Balken der Gruppe markiert mit „T…+T…“, Klammer bei untereinander liegenden Tischen
+  await goView(page, 'Zeitleiste');
+  const linked = page.locator('.g-bar.linked');
+  expect(await linked.count()).toBeGreaterThanOrEqual(2);
+  await expect(linked.first().locator('.g-k')).toHaveText(/^\S+\+\S+$/);
+  await page.screenshot({ path: 'test-results/zeitleiste-zusammengelegt.png' });
 
   // Pass: zusammengelegte Tische mit Summe der Menüauswahl
   await goView(page, 'Pass');
@@ -282,6 +298,7 @@ test('Live-Plan: Zimmernummern am Tisch und in der Liste, Tisch dazunehmen nur i
   const pg = page.getByRole('dialog').getByLabel('Zusammengelegte Tische');
   await expect(pg).toContainText('Zusammengelegt:');
   await expect(pg.getByLabel('Menü summiert').or(pg.getByText('Noch kein Menü gewählt'))).toBeVisible();
+  await expect(page.getByRole('dialog')).toContainText(/Pass · Tisch \S+\+\S+/);
   await page.screenshot({ path: 'test-results/pass-zusammengelegt.png' });
 });
 

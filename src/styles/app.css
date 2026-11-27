@@ -8,7 +8,7 @@
   --accent:#0F2347; --accent-t:#fff; --hl:#4F7BD1; --danger:#d1242f; --warn:#bf8700; --ok:#1a7f37;
   --st-frei:#e6eaf3; --st-reserviert:#4F7BD1; --st-bald:#a371f7; --st-platziert:#2da44e;
   --st-rechnung:#f0883e; --st-ueberfaellig:#e5534b; --st-gesperrt:#8A97B0; --st-ueberzogen:#cf222e;
-  --hotel:#0e8a7d; --plan-bg:#fbfcfe; --plan-grid:#eceff6; --decor:#c5cddc;
+  --hotel:#0e8a7d; --link:#7c3aed; --link-soft:#f1ecfd; --plan-bg:#fbfcfe; --plan-grid:#eceff6; --decor:#c5cddc;
   --shadow:0 2px 10px rgba(15,35,71,.08); --r:10px;
   /* Buttons: sekundär = grau gefüllt (klar anders als weiße Eingabefelder), „an“ = getönt */
   --btn-bg:#e8ecf4; --btn-bg-h:#dbe1ed; --btn-line:#c2cadb; --btn-text:#0F2347;
@@ -20,7 +20,7 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0a1730; --panel:#0F2347; --panel2:#152b55; --line:#24396a; --text:#F3F5FA; --muted:#A9BCE0;
-  --accent:#4F7BD1; --hl:#7F9FE3; --st-frei:#22365f; --plan-bg:#0d1e3d; --plan-grid:#162a52; --decor:#34497a;
+  --accent:#4F7BD1; --hl:#7F9FE3; --link:#a78bfa; --link-soft:rgba(167,139,250,.16); --st-frei:#22365f; --plan-bg:#0d1e3d; --plan-grid:#162a52; --decor:#34497a;
   --shadow:0 2px 10px rgba(0,0,0,.4);
   --btn-bg:#1b3263; --btn-bg-h:#243d73; --btn-line:#30487f; --btn-text:#F3F5FA;
   --accent-h:#6f95e0; --accent-t:#fff; --accent-soft:rgba(79,123,209,.25); --on-text:#A9BCE0; --danger-soft:rgba(209,36,47,.18); --danger-h:#e5534b; --danger-text:#ff7b72;
@@ -158,6 +158,15 @@ svg.plan{width:100%;height:auto;display:block;background:var(--plan-bg);border-r
 .g-now{position:absolute;top:0;bottom:0;width:2px;background:var(--danger);z-index:1;pointer-events:none}
 .g-bar{position:absolute;top:4px;height:29px;border-radius:6px;color:#fff;font-size:12px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;touch-action:none;box-shadow:0 1px 3px rgba(0,0,0,.2);z-index:1}
 .g-bar.conflict{outline:3px solid var(--danger);outline-offset:-1px}
+.g-bar.linked{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 0 0 2px var(--link)}
+.g-bar.group-hl{box-shadow:inset 0 0 0 2px #fff,0 0 0 4px var(--link)}
+.g-link-ic{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
+.g-k{margin-right:6px;background:rgba(255,255,255,.25);border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}
+.link-chip{display:inline-flex;align-items:center;gap:4px;background:var(--link-soft);color:var(--link);border-radius:999px;padding:2px 9px;font-weight:700;white-space:nowrap}
+.link-chip svg{width:14px;height:14px}
+.link-cell{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.g-brace{position:absolute;width:5px;border-radius:3px;background:var(--link);z-index:2;pointer-events:none}
+.g-brace.group-hl{width:7px}
 .g-bar .rs{position:absolute;right:0;top:0;bottom:0;width:10px;cursor:ew-resize}
 .g-head .g-track{height:28px}
 
@@ -752,7 +761,18 @@ table.pub-team tr.open td.nm{color:var(--muted);font-style:italic}
 .st-icon{flex:none;vertical-align:-2px;margin-right:3px}
 .menu-choice{color:var(--hotel)}
 .room-no{color:var(--hotel);font-weight:800;white-space:nowrap}
-.group-summary{margin-bottom:8px}
+.group-summary{margin:8px 0;padding:10px 12px;border:2px solid var(--link);background:var(--link-soft);border-radius:10px;font-size:13px}
+.gs-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gs-head>svg{width:18px;height:18px;color:var(--link)}
+.gs-cap{margin-left:auto;font-weight:700;color:var(--ok)}
+.gs-cap.over{color:var(--danger)}
+.gs-tables{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.gs-table{display:inline-flex;align-items:center;gap:6px;min-height:32px;background:var(--panel);border:1px solid var(--link);border-radius:8px;padding:2px 4px 2px 10px;font-weight:600}
+.gs-table:not(:has(button)){padding-right:10px}
+.gs-table button{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:6px;background:var(--link-soft);color:var(--link);cursor:pointer;padding:0}
+.gs-table button svg{width:15px;height:15px}
+.gs-table button:hover{background:var(--link);color:#fff}
+select.gs-add{width:auto;min-height:32px;margin:0;border:1px dashed var(--link);background:var(--panel);color:var(--link);font-weight:600;border-radius:8px;padding:2px 8px}
 .gs-kpis{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px}
 .gs-kpis b{font-size:18px}
 .menu-lines{margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}

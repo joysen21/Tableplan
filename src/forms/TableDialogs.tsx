@@ -1,14 +1,14 @@
 /** Tisch-Popup, Reservierungs-Info (Service), Walk-in, Tischsperre */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { allergyText, hasAllergy } from '../domain/menu';
 import { chosenDishes, menuChoiceFor, tableGroup } from '../domain/guestMenu';
-import { Minus, Plus, PersonStanding } from '../ui/icons';
+import { Link2, Minus, Plus, PersonStanding, X } from '../ui/icons';
 import { newId } from '../domain/demo';
 import { boardLabel } from '../domain/boards';
 import { canEdit, canStatus, SEATED_STATES } from '../domain/constants';
 import { pickableStatuses, statusInfo, statusKey, statusOptions, tableLook } from '../domain/statuses';
 import { StatusIcon } from '../ui/StatusIcon';
-import { byId, capacity, freeMinutes, isBlocked, occupies, persons, resEnd, resStart, suggestTables, tableBusy, tableConflicts, tableNames, tableStatusAt, untilEnd } from '../domain/logic';
+import { byId, capacity, compareTableNames, freeMinutes, isBlocked, linkedTables, occupies, persons, resEnd, resStart, suggestTables, tableBusy, tableConflicts, tableNames, tableStatusAt, untilEnd } from '../domain/logic';
 import type { Reservation, ResStatus } from '../domain/types';
 import { t } from '../lib/i18n';
 import { fmtDate, fmtShort, fromMin, nowMin, today, toMin } from '../lib/time';
@@ -42,13 +42,22 @@ function StatusButtons({ r }: { r: Reservation }) {
 }
 
 /** Zusammengelegte Tische: Gesamtübersicht (Tische, Reservierungen/Zimmer, Personen, Menü summiert) – immer, auch ohne Menü */
-export function GroupSummary({ r }: { r: Reservation }) {
+export interface GroupEdit { add: ReactNode; detach: (tableId: string) => void; dissolve: () => void }
+export function GroupSummary({ r, edit }: { r: Reservation; edit?: GroupEdit }) {
   const d = useData();
   const g = tableGroup(d, r);
   if (g.tableIds.length < 2 && g.reservations.length < 2) return null;
+  const max = capacity(d, g.tableIds).max;
+  const tables = g.tableIds.map(id => byId(d.tables, id)).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => compareTableNames(a.name, b.name));
   return (
-    <div className="infobox group-summary" aria-label="Zusammengelegte Tische">
-      <b>Zusammengelegt: {tableNames(d, g.tableIds)}</b> · max. {capacity(d, g.tableIds).max} P
+    <div className="group-summary" aria-label="Zusammengelegte Tische">
+      <div className="gs-head"><Link2 /><b>Zusammengelegt: {tableNames(d, g.tableIds)}</b>
+        <span className={'gs-cap' + (g.persons > max ? ' over' : '')}>{g.persons} von {max} Plätzen</span></div>
+      <div className="gs-tables">
+        {tables.map(x => <span key={x.id} className="gs-table">{x.name} · {x.maxPersons} P
+          {edit && r.tableIds.includes(x.id) && r.tableIds.length > 1 && <button type="button" aria-label={`${x.name} abtrennen`} title={`${x.name} abtrennen`} onClick={() => edit.detach(x.id)}><X /></button>}</span>)}
+        {edit?.add}
+      </div>
       <div className="gs-kpis"><span><b>{g.persons}</b> Personen</span><span><b>{g.reservations.length}</b> {g.reservations.length === 1 ? 'Reservierung' : 'Reservierungen'}</span>
         <span><b>{g.rooms}</b> {g.rooms === 1 ? 'Zimmer/Gast' : 'Zimmer/Gäste'}</span></div>
       <div className="muted" style={{ fontSize: 12 }}>{g.reservations.map(x => x.name).join(' · ')}</div>
@@ -58,6 +67,7 @@ export function GroupSummary({ r }: { r: Reservation }) {
           {(i === 0 || g.dishes[i - 1].course !== x.course) && <div className="ml-course">{t(x.course)}</div>}
           <div className="ml-dish"><b>{x.n}×</b><span>{x.name}</span></div></div>)}
       </div> : <div className="muted" style={{ fontSize: 12 }}>🍽 Noch kein Menü gewählt</div>}
+      {edit && r.tableIds.length > 1 && <button type="button" className="btn small mt8" onClick={edit.dissolve}>Gruppe auflösen</button>}
     </div>
   );
 }
@@ -118,6 +128,15 @@ export function TablePopup({ tableId }: { tableId: string }) {
   const waiting = !r && !block && edit ? d.reservations.filter(x => x.date === ui.date && x.serviceId === serviceId && occupies(x) && !x.tableIds.length)
     .sort((a, b) => resStart(a) - resStart(b)) : [];
   const run = (p: Promise<boolean>) => p.then(ok => ok && closeDialog());
+  // zusammengelegt (mehrere Tische oder geteilter Tisch): Tische als Chips im Gruppen-Kasten, sonst Auswahl in der Zeile
+  const grouped = !!r && (() => { const g = linkedTables(d, r); return g.tableIds.length > 1 || g.reservations.length > 1; })();
+  const addSelect = (chip: boolean) => r && (
+    <select className={chip ? 'gs-add' : undefined} style={chip ? undefined : { width: 'auto' }} value="" aria-label="Tisch dazunehmen"
+      onChange={e => e.target.value && run(saveChecked({ ...r, tableIds: [...r.tableIds, e.target.value] }, r, ['Tische zusammengelegt', `${r.name} + ${byId(d.tables, e.target.value)?.name}`]))}>
+      <option value="">{chip ? '+ Tisch dazunehmen' : 'Tisch dazunehmen…'}</option>
+      {addT.map(({ x, why }) => <option key={x.id} value={x.id} disabled={!!why}>{x.name} ({x.maxPersons}P){why ? ` – ${why}` : ''}</option>)}
+    </select>
+  );
 
   return (
     <Modal title={'Tisch ' + tb.name} onClose={closeDialog} footer={<>
@@ -129,7 +148,11 @@ export function TablePopup({ tableId }: { tableId: string }) {
       <button className="btn" onClick={closeDialog}>Schließen</button></>}>
       <p className="muted" style={{ marginTop: 0 }}>{tb.minPersons}–{tb.maxPersons} Personen · {byId(d.rooms, tb.roomId)?.name}{station ? ' · ' + station.name : ''}
         {tb.features.length > 0 && <><br />{tb.features.map(t).join(', ')}</>} · Status: <b>{tableLook(d.venue, s).label}</b></p>
-      {r && <GroupSummary r={r} />}
+      {r && <GroupSummary r={r} edit={edit && grouped ? {
+        add: addSelect(true),
+        detach: id => { const p = saveChecked({ ...r, tableIds: r.tableIds.filter(x => x !== id) }, r, ['Tisch abgetrennt', `${r.name} – ${byId(d.tables, id)?.name}`]); if (id === tb.id) run(p); },
+        dissolve: () => run(saveChecked({ ...r, tableIds: [tb.id] }, r, ['Gruppe aufgelöst', `${r.name} → ${tb.name}`]))
+      } : undefined} />}
       {r && <ResDetails r={r} />}
       {r && canStatus(role) && <StatusButtons r={r} />}
       {r && edit && (
@@ -138,11 +161,7 @@ export function TablePopup({ tableId }: { tableId: string }) {
             <option value="">Umsetzen an…</option>
             {freeT.map(x => <option key={x.id} value={x.id}>{x.name} ({x.maxPersons}P, {byId(d.rooms, x.roomId)?.name})</option>)}
           </select>
-          <select style={{ width: 'auto' }} value="" aria-label="Tisch dazunehmen" onChange={e => e.target.value && run(saveChecked({ ...r, tableIds: [...r.tableIds, e.target.value] }, r, ['Tische zusammengelegt', r.name]))}>
-            <option value="">Tisch dazunehmen…</option>
-            {addT.map(({ x, why }) => <option key={x.id} value={x.id} disabled={!!why}>{x.name} ({x.maxPersons}P){why ? ` – ${why}` : ''}</option>)}
-          </select>
-          {r.tableIds.length > 1 && <button className="btn" onClick={() => saveChecked({ ...r, tableIds: r.tableIds.filter(x => x !== tb.id) }, r, ['Tisch abgetrennt', r.name]).then(ok => ok && closeDialog())}>{tb.name} abtrennen</button>}
+          {!grouped && addSelect(false)}
         </div>
       )}
       {!r && !block && edit && (

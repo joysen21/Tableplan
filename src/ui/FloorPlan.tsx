@@ -1,7 +1,7 @@
 /** Raumplan als SVG – gemeinsam für Live-Plan, Hotel-Zuweisung, Editor und Druck */
 import type { PointerEvent as RPE, Ref } from 'react';
 import { hasAllergy } from '../domain/menu';
-import { byId, persons, type TableStatus } from '../domain/logic';
+import { byId, persons, planGroups, type TableStatus } from '../domain/logic';
 import { PLAN_BASES, pickableStatuses, tableLook, type TableLook } from '../domain/statuses';
 import { roomNosAt } from '../domain/guestMenu';
 import { useData } from '../store/hooks';
@@ -66,15 +66,32 @@ export function FloorPlan(p: Props) {
   const tables = data.tables.filter(x => x.roomId === room.id);
   const decor = data.decor.filter(x => x.roomId === room.id);
   const st = (tb: DiningTable): TableStatus => (p.status ? p.status(tb) : { st: 'frei' });
-  // Verbindungslinien kombinierter Tische
-  const lines: JSX.Element[] = [];
-  if (p.status) {
-    const seen = new Set<string>();
-    for (const tb of tables) {
-      const s = st(tb); const r = s.r;
-      if (!r || seen.has(r.id) || r.tableIds.length < 2) continue; seen.add(r.id);
-      const pts = r.tableIds.map(id => byId(data.tables, id)).filter(x => x && x.roomId === room.id) as DiningTable[];
-      for (let i = 1; i < pts.length; i++) lines.push(<line key={r.id + i} x1={pts[i - 1].x} y1={pts[i - 1].y} x2={pts[i].x} y2={pts[i].y} stroke="var(--text)" strokeWidth={3} strokeDasharray="6 5" opacity={0.5} />);
+  // zusammengelegte Tische: violetter Rahmen um die Gruppe (oder Linie, wenn die Tische auseinander stehen) + Personen/Plätze
+  const lines: JSX.Element[] = [], labels: JSX.Element[] = [];
+  if (p.status && mode !== 'edit') {
+    for (const g of planGroups(data, tables, st)) {
+      const pts = g.tableIds.map(id => byId(data.tables, id)).filter(x => x && x.roomId === room.id) as DiningTable[];
+      if (!pts.length) continue;
+      const key = g.tableIds.join('-'), b = pts.map(tableBox);
+      const box = { x1: Math.min(...b.map(x => x.x1)), y1: Math.min(...b.map(x => x.y1)), x2: Math.max(...b.map(x => x.x2)), y2: Math.max(...b.map(x => x.y2)) };
+      // nah beieinander = jeder Tisch höchstens 70 px vom nächsten Gruppentisch entfernt
+      const near = pts.length > 1 && b.every((x, i) => b.some((y, j) => j !== i && gap(x, y) <= 70));
+      const on = !!p.sel && g.tableIds.includes(p.sel);
+      const pad = 18;
+      if (near) lines.push(<rect key={key} className="plan-group" x={box.x1 - pad} y={box.y1 - pad} width={box.x2 - box.x1 + 2 * pad} height={box.y2 - box.y1 + 2 * pad} rx={16}
+        fill="var(--link-soft)" stroke="var(--link)" strokeWidth={on ? 4 : 2.5} strokeDasharray={on ? undefined : '8 6'} />);
+      // Brücke (nah) bzw. Linie (auseinander) zwischen den Tischen – liegt unter den Tischen, sichtbar nur dazwischen
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], c = pts.slice(0, i).reduce((m, x) => (dist(x, pts[i]) < dist(m, pts[i]) ? x : m), a);
+        lines.push(<line key={key + i} x1={c.x} y1={c.y} x2={pts[i].x} y2={pts[i].y} stroke="var(--link)" strokeLinecap="round"
+          strokeWidth={near ? 9 : on ? 5 : 4} strokeDasharray={near ? undefined : '10 7'} />);
+      }
+      const lx = (box.x1 + box.x2) / 2, ly = Math.max(14, box.y1 - pad), txt = `${g.persons} / ${g.max} P`, lw = 30 + txt.length * 7;
+      labels.push(<g key={key} className="plan-group-label" transform={`translate(${lx} ${ly})`} pointerEvents="none" aria-label={`Zusammengelegt, ${txt}`}>
+        <rect x={-lw / 2} y={-11} width={lw} height={22} rx={11} fill={g.persons > g.max ? 'var(--danger)' : 'var(--link)'} />
+        <g transform={`translate(${-lw / 2 + 8} -6)`}><path d={LINK_PATH} fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" transform="scale(.5)" /></g>
+        <text x={9} y={4} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={700}>{txt}</text>
+      </g>);
     }
   }
   return (
@@ -127,9 +144,22 @@ export function FloorPlan(p: Props) {
           </g>
         );
       })}
+      {labels}
     </svg>
   );
 }
+
+/** Ketten-Symbol (lucide „link-2“, 24er Raster) für das Gruppen-Etikett im Plan */
+const LINK_PATH = 'M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8';
+const dist = (a: DiningTable, b: DiningTable) => Math.hypot(a.x - b.x, a.y - b.y);
+/** Umriss eines (gedrehten) Tisches als achsenparalleles Rechteck, Stühle mitgerechnet */
+function tableBox(tb: DiningTable) {
+  const a = ((tb.rotation || 0) * Math.PI) / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  const hw = (tb.width / 2) * c + (tb.height / 2) * s + 8, hh = (tb.width / 2) * s + (tb.height / 2) * c + 8;
+  return { x1: tb.x - hw, y1: tb.y - hh, x2: tb.x + hw, y2: tb.y + hh };
+}
+const gap = (a: ReturnType<typeof tableBox>, b: ReturnType<typeof tableBox>) =>
+  Math.hypot(Math.max(0, a.x1 - b.x2, b.x1 - a.x2), Math.max(0, a.y1 - b.y2, b.y1 - a.y2));
 
 /** Legende = die Reservierungs-Status aus den Einstellungen (Bezeichnung, Farbe, Symbol), dazu Frei/Gesperrt und Hinweise */
 export function Legend() {

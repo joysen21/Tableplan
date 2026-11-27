@@ -1,5 +1,5 @@
 /** Hotelgäste: Anreise/Abreise, Gäste ohne Tisch, feste Tische per Ziehen */
-import { ChevronLeft, ChevronRight, Plus, Upload } from '../ui/icons';
+import { ChevronLeft, ChevronRight, Link2, Plus, Upload } from '../ui/icons';
 import { MAX_ROOMS_PER_TABLE } from '../domain/constants';
 import { allergyText, hasAllergy } from '../domain/menu';
 import { byId, isBlocked, isInHouse, needsTable, occupies, tableNames, type TableStatus } from '../domain/logic';
@@ -29,12 +29,28 @@ export function HotelView() {
     if (sts.length) {
       const st = sts[0], sum = (k: 'adults' | 'children') => sts.reduce((a, s) => a + s[k], 0);
       return { st: 'reserviert', more: sts.length - 1 || undefined, r: { id: st.id, name: st.name, time: 'Zi.' + sts.map(s => s.roomNo).join('/'), adults: sum('adults'), children: sum('children'),
-        stayId: st.id, allergies: sts.map(s => s.allergies).filter(Boolean).join(', '), allergens: [...new Set(sts.flatMap(s => s.allergens ?? []))], vip: sts.some(s => s.vip), tableIds: st.tableIds } as any };
+        stayId: st.id, allergies: sts.map(s => s.allergies).filter(Boolean).join(', '), allergens: [...new Set(sts.flatMap(s => s.allergens ?? []))], vip: sts.some(s => s.vip), tableIds: [...new Set(sts.flatMap(s => s.tableIds))] } as any };
     }
     const ext = d.reservations.find(r => r.date === D && r.serviceId === dinner?.id && occupies(r) && !r.stayId && r.tableIds.includes(tb.id));
     if (ext) return { st: 'bald', r: ext };
     if (dinner && isBlocked(d, tb.id, D, dinner.id)) return { st: 'gesperrt' };
     return { st: 'frei' };
+  };
+  // zusammengelegte Tische: alle Tische und Zimmer, die über gemeinsame Tische verbunden sind (transitiv)
+  const stayGroup = (s: Stay) => {
+    const tables = new Set(s.tableIds), rooms = [s];
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const o of inHouse) if (!rooms.includes(o) && o.tableIds.some(id => tables.has(id))) { rooms.push(o); o.tableIds.forEach(id => tables.add(id)); grew = true; }
+    }
+    return { tableIds: [...tables], others: rooms.filter(o => o !== s).map(o => o.roomNo) };
+  };
+  const TableCell = ({ s }: { s: Stay }) => {
+    if (!s.tableIds.length) return needsTable(d, s) ? <b style={{ color: 'var(--danger)' }}>fehlt</b> : <span className="muted">frei</span>;
+    const g = isInHouse(s, D) ? stayGroup(s) : { tableIds: s.tableIds, others: [] };
+    if (g.tableIds.length < 2 && !g.others.length) return <>{tableNames(d, s.tableIds)}</>;
+    return <span className="link-cell"><span className="link-chip"><Link2 />{tableNames(d, g.tableIds)}</span>
+      {g.others.length > 0 && <small className="muted">mit Zi. {g.others.join(', ')}</small>}</span>;
   };
   const StayTable = ({ list, empty }: { list: Stay[]; empty: string }) => list.length ? (
     <div className="table-scroll"><table className="list"><thead><tr><th>Zi.</th><th>Name</th><th>P</th><th>VP</th><th>Aufenthalt</th><th>Tisch</th><th>Hinweis</th></tr></thead>
@@ -42,7 +58,7 @@ export function HotelView() {
         <tr key={s.id} className="clickable" onClick={() => openDialog({ type: 'stay', stay: s })}>
           <td><b>{s.roomNo}</b></td><td>{s.vip ? '★ ' : ''}{s.name}</td><td>{s.adults + s.children}</td>
           <td><span className="badge">{s.board}</span></td><td style={{ fontSize: 12 }}>{fmtShort(s.arrival)} – {fmtShort(s.departure)}</td>
-          <td>{s.tableIds.length ? tableNames(d, s.tableIds) : needsTable(d, s) ? <b style={{ color: 'var(--danger)' }}>fehlt</b> : <span className="muted">frei</span>}</td>
+          <td><TableCell s={s} /></td>
           <td style={{ fontSize: 12 }}>{hasAllergy(s) && '⚠ ' + allergyText(s)}</td>
         </tr>))}</tbody></table></div>
   ) : <p className="muted" style={{ padding: '0 14px' }}>{empty}</p>;

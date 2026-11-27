@@ -7,7 +7,7 @@ import { BellRing, Check, ChefHat, Clock, CookingPot, Undo2 } from '../ui/icons'
 import { cleanCounts, tableGroup } from '../domain/guestMenu';
 import { GroupSummary } from '../forms/TableDialogs';
 import { allergyText, hasAllergy } from '../domain/menu';
-import { byId, persons, tableStatusAt } from '../domain/logic';
+import { byId, linkedTables, persons, tableNames, tableStatusAt } from '../domain/logic';
 import { newId } from '../domain/demo';
 import {
   PASS_LOOK, byWaiter, callNet, cancelPortion, chefOverview, minutesSince, netCount, newCall, partyLabel, passProgress, passReservations, tablePass,
@@ -58,7 +58,7 @@ export function PassView() {
       )}
       <div className="panel">
         <div className="plan-wrap">
-          {room ? <FloorPlan data={d} room={room} mode="live" look={look} nameOnly status={tb => tableStatusAt(d, tb, ui.date, serviceId, ui.time)}
+          {room ? <FloorPlan data={d} room={room} mode="live" look={look} nameOnly sel={sel} status={tb => tableStatusAt(d, tb, ui.date, serviceId, ui.time)}
             onTableDown={(_e, tb) => setSel(tb.id)} /> : <p className="muted">Kein Raum angelegt.</p>}
         </div>
         <div className="legend">
@@ -81,7 +81,7 @@ function PassTable({ tableId, onClose }: { tableId: string; onClose: () => void 
   const group = own.length ? tableGroup(d, own[0]).reservations.filter(x => pass.some(y => y.id === x.id)) : [];
   const reservations = [...own, ...group.filter(x => !own.some(y => y.id === x.id))];
   return (
-    <Modal title={'Pass · Tisch ' + (tb?.name ?? '')} onClose={onClose} width={900} footer={<><span className="spacer" /><button className="btn" onClick={onClose}>Schließen</button></>}>
+    <Modal title={'Pass · Tisch ' + (own[0] ? tableNames(d, linkedTables(d, own[0]).tableIds) : tb?.name ?? '')} onClose={onClose} width={900} footer={<><span className="spacer" /><button className="btn" onClick={onClose}>Schließen</button></>}>
       {!reservations.length && <p className="muted">An diesem Tisch ist in diesem Service niemand.</p>}
       {own[0] && <GroupSummary r={own[0]} />}
       {reservations.map(r => <PassParty key={r.id} r={r} />)}

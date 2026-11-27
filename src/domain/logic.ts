@@ -78,6 +78,33 @@ export function linkedTables(d: VenueData, r: Reservation): { tableIds: string[]
   }
   return { tableIds: [...tables], reservations: group };
 }
+/** Gruppen zusammengelegter Tische für einen Raumplan: Tische, die über Reservierungen verbunden sind (transitiv),
+ *  mit Personen aller Gäste der Gruppe und Plätzen aller Tische. `status` liefert je Tisch die angezeigte Reservierung;
+ *  ist sie keine echte Reservierung (Hotel-Zuweisung), zählen ihre eigenen tableIds. */
+export interface PlanGroup { tableIds: string[]; persons: number; max: number }
+export function planGroups(d: VenueData, tables: DiningTable[], status: (tb: DiningTable) => { r?: Reservation }): PlanGroup[] {
+  const parent = new Map<string, string>();
+  const find = (x: string): string => { let y = x; while (parent.get(y) !== y) y = parent.get(y)!; return y; };
+  const add = (x: string) => { if (!parent.has(x)) parent.set(x, x); };
+  const parties = new Map<string, Reservation>();
+  for (const tb of tables) {
+    const r = status(tb).r;
+    if (!r) continue;
+    const g = d.reservations.some(x => x.id === r.id) ? linkedTables(d, r) : { tableIds: r.tableIds ?? [], reservations: [r] };
+    const ids = g.tableIds.filter(id => byId(d.tables, id));
+    if (ids.length < 2) continue;
+    ids.forEach(add);
+    for (const id of ids) parent.set(find(id), find(ids[0]));
+    for (const x of g.reservations) parties.set(x.id, x);
+  }
+  const groups = new Map<string, string[]>();
+  for (const id of parent.keys()) groups.set(find(id), [...(groups.get(find(id)) ?? []), id]);
+  return [...groups.values()].map(ids => ({
+    tableIds: ids,
+    persons: [...parties.values()].filter(x => (x.tableIds ?? []).some(id => ids.includes(id))).reduce((a, x) => a + persons(x), 0),
+    max: capacity(d, ids).max
+  }));
+}
 const roomOf = (r: Reservation) => r.name.split(' · ').pop() ?? r.name;
 
 export function capacity(d: VenueData, ids: string[]) {

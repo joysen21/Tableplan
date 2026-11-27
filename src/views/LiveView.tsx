@@ -8,7 +8,7 @@ import { fromMin, nowMin, today, toMin } from '../lib/time';
 import { useApp } from '../store/app';
 import { useData, useRoomId, useServiceId } from '../store/hooks';
 import { useUi } from '../store/ui';
-import { openDialog } from '../store/dialogs';
+import { openDialog, useDialogs } from '../store/dialogs';
 import { dropTableId, startDragOrTap } from '../ui/drag';
 import { FloorPlan, Legend } from '../ui/FloorPlan';
 import { saveChecked } from '../forms/actions';
@@ -17,6 +17,7 @@ import { OnDutyPanel } from './OnDutyPanel';
 
 export function LiveView() {
   const d = useData();
+  const openTable = useDialogs(s => (s.dialog?.type === 'table' ? s.dialog.tableId : null));
   const role = useApp(s => s.user!.role);
   const ui = useUi();
   const serviceId = useServiceId();
@@ -54,7 +55,7 @@ export function LiveView() {
           <button className="btn small" aria-pressed={ui.follow} onClick={() => ui.set({ follow: true, date: today(), time: nowMin(), serviceId: null })}><Clock />Jetzt</button>
         </div>
         <div className="plan-wrap">
-          {room ? <FloorPlan data={d} room={room} mode="live" showStations={ui.showStations} status={status}
+          {room ? <FloorPlan data={d} room={room} mode="live" showStations={ui.showStations} status={status} sel={openTable}
             onTableDown={(e, tb) => {
               const s = status(tb);
               startDragOrTap(e, {
