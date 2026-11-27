@@ -141,7 +141,7 @@ export function GarageView() {
           <button className="btn primary small" onClick={() => setOpen({ b: blank('garage', { resourceId: freeResources(d, 'garage', garageRange(ui.date, addDays(ui.date, 1)))[0]?.id ?? rows[0]?.id ?? '', ...garageRange(ui.date, addDays(ui.date, 1)) }), isNew: true })}><Plus />Buchung</button>
         </div>
         {!rows.length ? <p className="muted pad">Noch keine Stellplätze – in Einstellungen → Module anlegen.</p>
-          : <ResourceGrid mod="garage" rows={rows} cols={cols} colW={58} sub={r => (r.ev ? '⚡ Ladeplatz' : '')}
+          : <ResourceGrid mod="garage" rows={rows} cols={cols} colW={124} sub={r => (r.ev ? '⚡ Ladeplatz' : '')}
             onEmpty={(r, c) => setOpen({ b: blank('garage', { resourceId: r.id, ...garageRange(c.day, addDays(c.day, 1)) }), isNew: true })}
             onOpen={b => setOpen({ b, isNew: false })}
             moveTo={(b, r, c) => movedGarage(b, r.id, c.day)} resizeTo={(b, edge, c) => resizedGarage(b, edge, c.day)} onChange={change}

@@ -171,9 +171,12 @@ test('Garage: ziehen mit Vorschau der neuen Zeit, am Rand verlängern', async ({
   const moved = page.locator('.xg-bar.m-garage', { hasText: 'I-AB 99' }).first();
   const m = (await moved.boundingBox())!;
   expect(Math.abs(m.x - target.x)).toBeLessThan(8);
-  // rechten Rand auf ein späteres Feld ziehen → Ende dort
-  const far = (await page.getByRole('button', { name: /^Platz 6 / }).nth(8).boundingBox())!;
-  await page.mouse.move(m.x + m.width - 3, m.y + m.height / 2);
+  // rechten Rand auf ein anderes Feld ziehen → Ende dort (Rand erst ins Bild holen, die Tagesspalten sind breit)
+  const edgeR = moved.locator('[data-edge="end"]');
+  await edgeR.scrollIntoViewIfNeeded();
+  const e = (await edgeR.boundingBox())!;
+  const far = (await page.getByRole('button', { name: /^Platz 6 / }).nth(6).boundingBox())!;
+  await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
   await page.mouse.down();
   await page.mouse.move(far.x + far.width / 2, far.y + far.height / 2, { steps: 10 });
   await page.mouse.up();
