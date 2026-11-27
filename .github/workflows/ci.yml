@@ -32,7 +32,9 @@ jobs:
 
   e2e:
     name: Oberflächentests
-    runs-on: ubuntu-latest
+    # fest auf 24.04: seit „ubuntu-latest“ auf ein neueres Ubuntu zeigt (Nov. 2026), scheitert
+    # „playwright install --with-deps“ mit Playwright 1.56 an den Systempaketen
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
