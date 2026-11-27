@@ -28,11 +28,14 @@ export interface CustomStatus { id: string; label: string; color: string; base: 
 /** Status-Einstellungen je Betrieb: Standard-Status umbenennen/umfärben/ausblenden, eigene Status ergänzen */
 export interface StatusConfig { builtIn?: Partial<Record<ResStatus, { label?: string; color?: string; hidden?: boolean; icon?: string }>>; custom?: CustomStatus[] }
 /** qrToken = Schlüssel im QR-Code der Gäste-Speisekarte (ein Code für alle Tische) */
+export interface PassSettings { autoReady?: boolean }
 export interface Venue { id: string; name: string; modules: ModuleKey[]; rosterSettings?: Partial<RosterSettings>; branding?: Branding; statusConfig?: StatusConfig; qrToken?: string; qrWindow?: QrWindow;
   /** Welche Rollen ein Modul sehen (Admin immer) – zuweisbar in Einstellungen → Module */
   moduleRoles?: Partial<Record<ModuleKey, Role[]>>;
   /** Verpflegungsarten (leer = Standard UF/HP/VP/AI) */
   boardConfig?: BoardDef[];
+  /** Pass + Chef: autoReady = abgerufene Gänge gelten sofort als fertig (Küche muss nicht bestätigen) */
+  passSettings?: PassSettings;
   /** Firmenkürzel für die Anmeldung mit Benutzercode */
   loginCode?: string | null }
 

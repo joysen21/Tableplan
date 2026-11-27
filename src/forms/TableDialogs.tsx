@@ -6,7 +6,7 @@ import { Minus, Plus, PersonStanding } from '../ui/icons';
 import { newId } from '../domain/demo';
 import { boardLabel } from '../domain/boards';
 import { canEdit, canStatus, SEATED_STATES } from '../domain/constants';
-import { pickableStatuses, statusInfo, statusKey, tableLook } from '../domain/statuses';
+import { pickableStatuses, statusInfo, statusKey, statusOptions, tableLook } from '../domain/statuses';
 import { StatusIcon } from '../ui/StatusIcon';
 import { byId, capacity, freeMinutes, isBlocked, occupies, persons, resEnd, resStart, suggestTables, tableBusy, tableConflicts, tableNames, tableStatusAt, untilEnd } from '../domain/logic';
 import type { Reservation, ResStatus } from '../domain/types';
@@ -28,8 +28,13 @@ function StatusButtons({ r }: { r: Reservation }) {
   const cur = statusKey(cfg, r);
   // Standard-Status ab „Eingetroffen“ plus eigene Status dazu, ausgeblendete nicht
   const opts = pickableStatuses(cfg, cur).filter(o => STATUS_BUTTONS.includes(o.base));
+  // Gast sitzt (Eingetroffen/Platziert/Rechnung): zurück auf „Bestätigt“, Tisch bleibt reserviert
+  const back = SEATED_STATES.includes(r.status) ? statusOptions(cfg).find(o => o.key === 'bestaetigt') : undefined;
   return (
-    <div className="stbtns">{opts.map(o => (
+    <div className="stbtns">
+      {back && <button className="btn" style={{ borderLeft: `5px solid ${back.color}` }} title={`Zurück auf „${back.label}“ – der Tisch bleibt reserviert`}
+        onClick={async () => { if (await setStatus(r, back.key)) closeDialog(); }}><StatusIcon icon={back.icon} size={16} />Nicht platziert</button>}
+      {opts.map(o => (
       <button key={o.key} className="btn" aria-pressed={cur === o.key} style={{ borderLeft: `5px solid ${o.color}` }}
         onClick={async () => { if (await setStatus(r, o.key)) closeDialog(); }}><StatusIcon icon={o.icon} size={16} />{o.label}</button>
     ))}</div>
@@ -101,8 +106,14 @@ export function TablePopup({ tableId }: { tableId: string }) {
   const station = byId(d.stations, tb.stationId);
   const edit = canEdit(role);
   const freeT = r ? d.tables.filter(x => x.id !== tb.id && !r.tableIds.includes(x.id) && !tableConflicts(d, x.id, r.date, resStart(r), resEnd(r), r).length) : [];
-  // Tisch dazunehmen: nur freie Tische aus demselben Raum – Tische mit einer Reservierung (auch geteilte Hotel-Tische) oder Sperre nicht
-  const addT = r ? freeT.filter(x => x.roomId === tb.roomId && !tableBusy(d, x.id, r.date, resStart(r), resEnd(r), r.id).length && !isBlocked(d, x.id, r.date, r.serviceId)) : [];
+  // Tisch dazunehmen: alle Tische desselben Raums; belegte (auch geteilte Hotel-Tische) und gesperrte grau mit Grund, nicht wählbar
+  const addT = r ? d.tables.filter(x => x.roomId === tb.roomId && !r.tableIds.includes(x.id))
+    .sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }))
+    .map(x => {
+      const busy = tableBusy(d, x.id, r.date, resStart(r), resEnd(r), r.id);
+      const why = isBlocked(d, x.id, r.date, r.serviceId) ? 'gesperrt' : busy.length ? `belegt: ${busy.map(o => o.name).join(', ')}` : '';
+      return { x, why };
+    }) : [];
   // Reservierungen dieses Service ohne Tisch – lassen sich per Antippen hier platzieren (Alternative zum Ziehen)
   const waiting = !r && !block && edit ? d.reservations.filter(x => x.date === ui.date && x.serviceId === serviceId && occupies(x) && !x.tableIds.length)
     .sort((a, b) => resStart(a) - resStart(b)) : [];
@@ -129,7 +140,7 @@ export function TablePopup({ tableId }: { tableId: string }) {
           </select>
           <select style={{ width: 'auto' }} value="" aria-label="Tisch dazunehmen" onChange={e => e.target.value && run(saveChecked({ ...r, tableIds: [...r.tableIds, e.target.value] }, r, ['Tische zusammengelegt', r.name]))}>
             <option value="">Tisch dazunehmen…</option>
-            {addT.map(x => <option key={x.id} value={x.id}>{x.name} ({x.maxPersons}P)</option>)}
+            {addT.map(({ x, why }) => <option key={x.id} value={x.id} disabled={!!why}>{x.name} ({x.maxPersons}P){why ? ` – ${why}` : ''}</option>)}
           </select>
           {r.tableIds.length > 1 && <button className="btn" onClick={() => saveChecked({ ...r, tableIds: r.tableIds.filter(x => x !== tb.id) }, r, ['Tisch abgetrennt', r.name]).then(ok => ok && closeDialog())}>{tb.name} abtrennen</button>}
         </div>

@@ -26,11 +26,16 @@ export function itemAllergens(d: VenueData, it: MenuItem): Allergen[] {
 }
 export const itemName = (d: VenueData, it: MenuItem) => byId(d.dishes, it.dishId)?.name ?? it.name;
 
-/** Name und Allergene vor dem Speichern als Momentaufnahme festhalten, Einträge nach Gang sortieren */
+/** Vegetarisches (auch veganes) Hauptgericht steht immer an letzter Stelle des Hauptgangs */
+const vegLast = (d: VenueData, it: MenuItem) =>
+  it.course === 'hauptgang' && (byId(d.dishes, it.dishId)?.diet ?? []).some(x => x === 'vegetarisch' || x === 'vegan') ? 1 : 0;
+
+/** Name und Allergene vor dem Speichern als Momentaufnahme festhalten, Einträge nach Gang sortieren
+ *  (im Hauptgang vegetarische Gerichte zuletzt, sonst Reihenfolge wie ausgewählt) */
 export function snapshotItems(d: VenueData, items: MenuItem[]): MenuItem[] {
   return items
     .map(it => { const dish = byId(d.dishes, it.dishId); return dish ? { ...it, name: dish.name, allergens: dishAllergens(d, dish).allergens } : it; })
-    .sort((a, b) => courseIdx(a.course) - courseIdx(b.course));
+    .sort((a, b) => courseIdx(a.course) - courseIdx(b.course) || vegLast(d, a) - vegLast(d, b));
 }
 
 /** Gäste laut Reservierungen (ohne storniert / No-Show). Hotelgäste mit HP/VP haben dort ihre Reservierung. */

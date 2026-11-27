@@ -48,7 +48,7 @@ export function DienstplanModule() {
 /** Weitere Module: je Modul ein/aus, Sichtbarkeit je Rolle und die zugehörigen Einstellungen */
 export const MODULE_GROUPS: { mod: ModuleKey; title: string; icon: LucideIcon; hint: string; body: () => JSX.Element }[] = [
   { mod: 'pass', title: 'Pass + Chef', icon: ConciergeBell, hint: 'Gänge abrufen, Küche meldet fertig',
-    body: () => <ModuleToggle mod="pass" label="Pass + Chef" hint="Service ruft Gänge ab (Pass-Plan nach Gang-Stand eingefärbt), Küche meldet fertig, Service serviert. Chef-Ansicht mit Abrufen je Kellner, demnächst kommenden Gängen und Mengen je Gericht." /> },
+    body: () => <ModuleToggle mod="pass" label="Pass + Chef" hint="Service ruft Gänge ab (Pass-Plan nach Gang-Stand eingefärbt), Küche meldet fertig, Service serviert. Chef-Ansicht mit Abrufen je Kellner, demnächst kommenden Gängen und Mengen je Gericht."><PassSettingsFields /></ModuleToggle> },
   { mod: 'garage', title: 'Garage', icon: SquareParking, hint: 'Stellplätze, Ladeplätze',
     body: () => <ModuleToggle mod="garage" label="Garage" hint="Stellplätze einzeln (mit Ladeplatz für E-Autos); Buchung je Hotelgast von–bis mit Kennzeichen, Belegungsplan über 14 Nächte."><ResourceSettings mod="garage" /></ModuleToggle> },
   { mod: 'massage', title: 'Massage', icon: HandHeart, hint: 'Masseurinnen, Therapien',
@@ -210,6 +210,21 @@ function DepartmentRow({ dep, members }: { dep: Department; members: Member[] })
         {members.map(m => <button key={m.userId} type="button" className="btn small" aria-pressed={dep.leadIds.includes(m.userId)} onClick={() => toggleLead(m)}>{m.name}</button>)}
         {gone.length > 0 && <span className="muted" style={{ fontSize: 12, alignSelf: 'center' }}>+ {gone.length} ehemalige/r Benutzer/in</span>}
       </div>
+    </div>
+  );
+}
+
+/** Pass + Chef: Küche muss abgerufene Gänge nicht bestätigen */
+function PassSettingsFields() {
+  const d = useData();
+  const setPassSettings = useApp(s => s.setPassSettings);
+  const on = !!d.venue.passSettings?.autoReady;
+  return (
+    <div className="mt8">
+      <label className="chk"><input type="checkbox" checked={on} onChange={async e => {
+        if (await setPassSettings({ ...d.venue.passSettings, autoReady: e.target.checked })) toast('Gespeichert');
+      }} />Küche muss Gang nicht bestätigen</label>
+      <p className="muted" style={{ fontSize: 12, margin: '4px 0 0' }}>Abgerufene Gänge stehen sofort auf „Fertig – wartet auf Service“; die Küche sieht sie dort und in den Mengen, muss aber nichts drücken.</p>
     </div>
   );
 }

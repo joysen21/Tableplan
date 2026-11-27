@@ -2,7 +2,7 @@
  *  Ablauf je Gang: wartet → abgerufen (Service) → fertig (Küche) → serviert (Service) → nächster Gang frei. */
 import { menuChoiceFor, menuCourses } from './guestMenu';
 import { byId, isCancelled, tableNames } from './logic';
-import type { Course, Menu, MenuChoice, PassCall, PassState, Reservation, VenueData } from './types';
+import type { Course, Menu, MenuChoice, PassCall, PassState, Reservation, Station, VenueData } from './types';
 
 /** Stand eines Gangs; „leer“ = in diesem Gang nichts gewählt (wird übersprungen) */
 export type CourseState = 'leer' | 'wartet' | PassState;
@@ -87,7 +87,7 @@ export const stationNames = (d: VenueData, r: Reservation) =>
 
 /* ---------- Küche (Chef) ---------- */
 export interface ChefDish { dishId: string; name: string; course: Course; total: number; open: number; inKitchen: number; ready: number; served: number }
-export interface CallView { call: PassCall; res: Reservation; label: string; tables: string; /** Notiz des Gasts zur Menüauswahl */ note: string; lines: { dishId: string; name: string; n: number; cancelled: number }[] }
+export interface CallView { call: PassCall; res: Reservation; label: string; tables: string; /** Reviere der Tische (für das Etikett im Kartenkopf) */ stations: Station[]; /** Notiz des Gasts zur Menüauswahl */ note: string; lines: { dishId: string; name: string; n: number; cancelled: number }[] }
 export interface ChefOverview { menu?: Menu; dishes: ChefDish[]; active: CallView[]; ready: CallView[] }
 
 export function chefOverview(d: VenueData, date: string, serviceId: string): ChefOverview {
@@ -97,7 +97,8 @@ export function chefOverview(d: VenueData, date: string, serviceId: string): Che
   const dishes = new Map<string, ChefDish>();
   for (const it of menu.items) dishes.set(it.dishId, { dishId: it.dishId, name: dishName(d, menu, it.dishId), course: it.course, total: 0, open: 0, inKitchen: 0, ready: 0, served: 0 });
   const view = (call: PassCall, r: Reservation, note = ''): CallView => ({ note,
-    call, res: r, label: partyLabel(d, r, true), tables: tableNames(d, r.tableIds),
+    call, res: r, label: partyLabel(d, r), tables: tableNames(d, r.tableIds),
+    stations: [...new Set(r.tableIds.map(id => byId(d.tables, id)?.stationId))].map(id => byId(d.stations, id)).filter((x): x is Station => !!x),
     lines: Object.keys(call.counts).filter(k => call.counts[k] > 0).map(k => ({ dishId: k, name: dishName(d, menu, k), n: call.counts[k], cancelled: call.cancelled[k] ?? 0 }))
   });
   const active: CallView[] = [], ready: CallView[] = [];

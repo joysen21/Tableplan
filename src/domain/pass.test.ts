@@ -71,13 +71,14 @@ describe('Pass + Chef', () => {
     expect(passProgress(d, r).current?.course).toBe('hauptgang');
   });
 
-  it('Chef: Revier nach der Zimmernummer bzw. dem Namen, ohne Revier nichts', () => {
+  it('Chef: Revier als Etikett im Kartenkopf, ohne Revier keins', () => {
     const { d, r, svc } = setup();
     d.passCalls.push(newCall(passProgress(d, r), r, user, newId)!);
-    expect(chefOverview(d, DAY, svc).active[0].label).toBe('Rossi');
+    expect(chefOverview(d, DAY, svc).active[0].stations).toEqual([]);
     d.stations.push({ id: 's1', name: 'Revier A', color: '#000' });
     d.tables[0].stationId = 's1';
-    expect(chefOverview(d, DAY, svc).active[0].label).toBe('Rossi · Revier A');
+    expect(chefOverview(d, DAY, svc).active[0].stations.map(x => x.name)).toEqual(['Revier A']);
+    expect(chefOverview(d, DAY, svc).active[0].label).toBe('Rossi');
     // Notiz des Gasts zur Menüauswahl
     d.menuChoices[0].note = 'Fleisch medium';
     expect(chefOverview(d, DAY, svc).active[0].note).toBe('Fleisch medium');

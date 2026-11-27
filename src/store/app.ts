@@ -9,7 +9,7 @@ import { demoVenueData, emptyVenueData, newId, normalizeVenueData } from '../dom
 import { OPEN_STATES } from '../domain/constants';
 import { planStay } from '../domain/logic';
 import { loginEmail } from '../domain/logins';
-import type { BoardDef, Branding, ModuleKey, QrWindow, Reservation, Role, RosterSettings, SessionUser, StatusConfig, Stay, VenueData } from '../domain/types';
+import type { BoardDef, PassSettings, Branding, ModuleKey, QrWindow, Reservation, Role, RosterSettings, SessionUser, StatusConfig, Stay, VenueData } from '../domain/types';
 import { resolveStatus, statusInfo } from '../domain/statuses';
 import { EDITION } from '../lib/edition';
 import { nowMin, today } from '../lib/time';
@@ -48,6 +48,7 @@ interface AppState {
   setBranding(branding: Branding): Promise<boolean>;
   setStatusConfig(cfg: StatusConfig): Promise<boolean>;
   setBoardConfig(cfg: BoardDef[]): Promise<boolean>;
+  setPassSettings(s: PassSettings): Promise<boolean>;
   setQrToken(token: string): Promise<boolean>;
   setQrWindow(w: QrWindow): Promise<boolean>;
   replaceAll(data: VenueData, logText: string): Promise<boolean>;
@@ -66,7 +67,7 @@ export function applyEvent(d: VenueData, e: ChangeEvent): VenueData {
     return i >= 0 ? list.map((x, j) => (j === i ? row : x)) : [...list, row];
   };
   switch (e.kind) {
-    case 'venue': return { ...d, venue: { ...d.venue, name: e.name, modules: e.modules ?? d.venue.modules, rosterSettings: e.rosterSettings ?? d.venue.rosterSettings, branding: e.branding ?? d.venue.branding, statusConfig: e.statusConfig ?? d.venue.statusConfig, moduleRoles: e.moduleRoles ?? d.venue.moduleRoles, boardConfig: e.boardConfig ?? d.venue.boardConfig } };
+    case 'venue': return { ...d, venue: { ...d.venue, name: e.name, modules: e.modules ?? d.venue.modules, rosterSettings: e.rosterSettings ?? d.venue.rosterSettings, branding: e.branding ?? d.venue.branding, statusConfig: e.statusConfig ?? d.venue.statusConfig, moduleRoles: e.moduleRoles ?? d.venue.moduleRoles, boardConfig: e.boardConfig ?? d.venue.boardConfig, passSettings: e.passSettings ?? d.venue.passSettings } };
     case 'audit': return d.audit.some(a => a.id === e.row.id) ? d : { ...d, audit: [e.row, ...d.audit].slice(0, 500) };
     case 'reservation_tables': {
       const r = d.reservations.find(x => x.id === e.reservationId);
@@ -207,7 +208,7 @@ export const useApp = create<AppState>((set, get) => {
       const { status, subStatus } = resolveStatus(venue.statusConfig, key);
       const patch = {
         status, subStatus,
-        seatedAt: status === 'platziert' && r.status !== 'platziert' && r.date === today() ? nowMin() : r.seatedAt,
+        seatedAt: status === 'angefragt' || status === 'bestaetigt' ? null : status === 'platziert' && r.status !== 'platziert' && r.date === today() ? nowMin() : r.seatedAt,
         finishedAt: status === 'abgeschlossen' && r.date === today() ? nowMin() : r.finishedAt
       };
       const ok = await write(async () => ({ updatedAt: await repo.setStatus(venueId(), r.id, patch) }));
@@ -305,6 +306,13 @@ export const useApp = create<AppState>((set, get) => {
       if (!ok) return false;
       set(s => (s.data ? { data: { ...s.data, venue: { ...s.data.venue, qrToken: token } } } : {}));
       get().log('QR-Code der Gäste-Speisekarte erneuert', '');
+      return true;
+    },
+    async setPassSettings(ps) {
+      const ok = await write(async () => { await repo.setPassSettings(venueId(), ps); return true; });
+      if (!ok) return false;
+      set(s => (s.data ? { data: { ...s.data, venue: { ...s.data.venue, passSettings: ps } } } : {}));
+      get().log('Pass-Einstellung geändert', ps.autoReady ? 'Gänge sofort fertig (ohne Küche)' : 'Küche bestätigt Gänge');
       return true;
     },
     async setBoardConfig(cfg) {

@@ -105,8 +105,10 @@ function PassParty({ r }: { r: Reservation }) {
   };
   // ganzen Gang abrufen – ohne Rückfrage
   const call = () => {
-    const c = newCall(p, r, user, newId);
-    if (!c) return;
+    const n = newCall(p, r, user, newId);
+    if (!n) return;
+    // Einstellung „Küche muss Gang nicht bestätigen“: Gang ist sofort fertig
+    const c = d.venue.passSettings?.autoReady ? { ...n, state: 'fertig' as const, readyAt: n.calledAt } : n;
     const lines = Object.entries(c.counts).map(([k, n]) => `${n}× ${p.current!.dishes.find(x => x.dishId === k)?.name}`);
     store.upsert('passCalls', [c], ['Gang abgerufen', `${label}: ${t(c.course)} – ${lines.join(', ')}`]);
   };
@@ -239,7 +241,9 @@ function CallCard({ c, action }: { c: CallView; action: React.ReactNode }) {
   const min = minutesSince(c.call.calledAt);
   return (
     <div className={'chef-card st-' + c.call.state + (min >= 15 && c.call.state === 'abgerufen' ? ' late' : '')} aria-label={`${c.tables} ${t(c.call.course)}`}>
-      <div className="pc-head"><b>{c.tables}</b><span className="muted"><Clock /> {min} min</span></div>
+      <div className="pc-head"><b>{c.tables}</b>
+        {c.stations.map(st => <span key={st.id} className="chef-station" style={{ background: st.color }}>{st.name}</span>)}
+        <span className="muted"><Clock /> {min} min</span></div>
       <div className="muted" style={{ fontSize: 12 }}>{c.label} · {t(c.call.course)}</div>
       {hasAllergy(c.res) && <div className="danger" style={{ fontSize: 12 }}>⚠ {allergyText(c.res)}</div>}
       {c.note && <div className="chef-note">📝 {c.note}</div>}

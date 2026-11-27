@@ -172,3 +172,15 @@ describe('Gerichtsauswahl', () => {
     expect(pickDishes(list, 'dessert', '', freq)).toEqual([]);
   });
 });
+
+describe('Reihenfolge im Menü', () => {
+  it('vegetarisches Hauptgericht steht zuletzt im Hauptgang', () => {
+    const { d, schnitzel, strudel, item } = kitchen();
+    const veg: Dish = { ...schnitzel, id: newId(), name: 'Gemüselasagne', diet: ['vegetarisch'] };
+    const vegan: Dish = { ...schnitzel, id: newId(), name: 'Linsencurry', diet: ['vegan'] };
+    const fisch: Dish = { ...schnitzel, id: newId(), name: 'Fisch' };
+    d.dishes.push(veg, vegan, fisch);
+    const order = snapshotItems(d, [item(strudel), item(veg), item(schnitzel), item(vegan), item(fisch)]).map(i => i.name);
+    expect(order).toEqual(['Schnitzel', 'Fisch', 'Gemüselasagne', 'Linsencurry', 'Strudel']);
+  });
+});

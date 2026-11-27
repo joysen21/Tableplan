@@ -8,7 +8,7 @@ import { MAX_ROOMS_PER_TABLE } from '../domain/constants';
 import { occupies, tableConflicts, resEnd, resStart } from '../domain/logic';
 import { canPlanDept } from '../domain/roster';
 import { shiftsOverlap, weekStart } from '../domain/rosterPlan';
-import type { BoardDef, Branding, Member, MenuChoice, ModuleKey, OnDuty, PublicRoster, QrWindow, RequestKind, Reservation, Role, RosterRequest, RosterSettings, Shift, StatusConfig, Stay, VenueData } from '../domain/types';
+import type { BoardDef, PassSettings, Branding, Member, MenuChoice, ModuleKey, OnDuty, PublicRoster, QrWindow, RequestKind, Reservation, Role, RosterRequest, RosterSettings, Shift, StatusConfig, Stay, VenueData } from '../domain/types';
 import { decideRequest as decideRequestFx, inSeason, REQUEST_ERROR_TEXT, requestErrors, sickEffects, takeError } from '../domain/requests';
 import { buildGuestMenu, cleanCounts, newQrToken, partyKey } from '../domain/guestMenu';
 import { moduleAllowed } from '../domain/modules';
@@ -540,6 +540,12 @@ export class DemoRepo implements Repo {
     let name = '';
     this.mutate(venueId, d => { d.venue.boardConfig = structuredClone(cfg); name = d.venue.name; });
     this.emit([{ kind: 'venue', type: 'upsert', name, boardConfig: cfg }]);
+  }
+  async setPassSettings(venueId: string, s: PassSettings) {
+    this.guard(venueId, 'venue');
+    let name = '';
+    this.mutate(venueId, d => { d.venue.passSettings = { ...s }; name = d.venue.name; });
+    this.emit([{ kind: 'venue', type: 'upsert', name, passSettings: s }]);
   }
   async setStatusConfig(venueId: string, cfg: StatusConfig) {
     this.guard(venueId, 'venue');
