@@ -4,7 +4,7 @@
  */
 import type {
   BoardDef, PassSettings, Absence, AuditEntry, Branding, Decor, Department, DiningTable, Dish, Ingredient, Layout, Member, Menu, MenuChoice, ModuleKey, OnDuty, Position, Publication,
-  PublicRoster, RequestKind, RosterRequest, Reservation, Role, Room, RosterSettings, Service, Shift, ShiftTemplate, Staff, Station, StatusConfig, QrWindow, Stay, PassCall, Supplier, HotelResource, Therapy, Presence, Booking, DueGroup, DueItem, SupplierOrder, SupplierProduct, TableBlock, TableCombo, VenueData
+  PublicRoster, RequestKind, RosterRequest, Reservation, Role, Room, RosterSettings, Service, Shift, ShiftTemplate, Staff, Station, StatusConfig, QrWindow, Stay, PassCall, Supplier, HotelResource, Therapy, Presence, Booking, DueGroup, DueItem, MorningTemplate, MorningIssue, MorningSettings, SupplierOrder, SupplierProduct, TableBlock, TableCombo, VenueData
 } from '../domain/types';
 import type { GuestMenuData } from '../domain/guestMenu';
 
@@ -25,6 +25,8 @@ export interface EntityMap {
   hotelResources: HotelResource; therapies: Therapy; presence: Presence; bookings: Booking;
   /** Modul Fälligkeiten */
   dueGroups: DueGroup; dueItems: DueItem;
+  /** Modul Morgenpost */
+  morningTemplates: MorningTemplate; morningIssues: MorningIssue;
 }
 export type EntityKey = keyof EntityMap;
 export const ENTITY_KEYS: EntityKey[] = ['services', 'rooms', 'stations', 'tables', 'decor', 'combos', 'layouts', 'blocks', 'ingredients', 'dishes', 'menus',
@@ -39,6 +41,8 @@ export const ORDER_KEYS: EntityKey[] = ['suppliers', 'supplierProducts', 'suppli
 export const EXTRA_KEYS: EntityKey[] = ['hotelResources', 'therapies', 'presence', 'bookings'];
 /** Tabellen des Moduls Fälligkeiten (eigene Migration) */
 export const DUE_KEYS: EntityKey[] = ['dueGroups', 'dueItems'];
+/** Tabellen des Moduls Morgenpost (eigene Migration) */
+export const MORNING_KEYS: EntityKey[] = ['morningTemplates', 'morningIssues'];
 
 export interface AuthUser { id: string; email: string }
 export interface Membership { venueId: string; venueName: string; role: Role; name: string }
@@ -50,7 +54,7 @@ export type ChangeEvent =
   | { kind: 'reservations'; type: 'upsert'; row: Omit<Reservation, 'tableIds'> }
   | { kind: 'reservation_tables'; type: 'link' | 'unlink'; reservationId: string; tableId: string }
   | { kind: 'audit'; type: 'insert'; row: AuditEntry }
-  | { kind: 'venue'; type: 'upsert'; name: string; modules?: ModuleKey[]; rosterSettings?: Partial<RosterSettings>; branding?: Branding; statusConfig?: StatusConfig; moduleRoles?: Partial<Record<ModuleKey, Role[]>>; boardConfig?: BoardDef[]; passSettings?: PassSettings };
+  | { kind: 'venue'; type: 'upsert'; name: string; modules?: ModuleKey[]; rosterSettings?: Partial<RosterSettings>; branding?: Branding; statusConfig?: StatusConfig; moduleRoles?: Partial<Record<ModuleKey, Role[]>>; boardConfig?: BoardDef[]; passSettings?: PassSettings; morningSettings?: MorningSettings };
 
 export type LiveState = 'connecting' | 'live' | 'down';
 
@@ -128,6 +132,9 @@ export interface Repo {
   /** Verpflegungsarten (nur Admin) */
   setBoardConfig(venueId: string, cfg: BoardDef[]): Promise<void>;
   setPassSettings(venueId: string, s: PassSettings): Promise<void>;
+  setMorningSettings(venueId: string, s: MorningSettings): Promise<void>;
+  /** Bild für die Morgenpost hochladen (auch ohne Admin-Rechte, mit Zugriff aufs Modul) */
+  uploadMorningImage(venueId: string, file: File): Promise<string>;
   /** QR-Code der Gäste-Speisekarte erneuern (nur Admin) – der alte Code gilt danach nicht mehr */
   setQrToken(venueId: string, token: string): Promise<void>;
   /** Zeitfenster der automatischen QR-Menüwahl (nur Admin) */

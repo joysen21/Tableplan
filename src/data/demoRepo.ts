@@ -8,7 +8,7 @@ import { MAX_ROOMS_PER_TABLE } from '../domain/constants';
 import { occupies, tableConflicts, resEnd, resStart } from '../domain/logic';
 import { canPlanDept } from '../domain/roster';
 import { shiftsOverlap, weekStart } from '../domain/rosterPlan';
-import type { BoardDef, PassSettings, Branding, Member, MenuChoice, ModuleKey, OnDuty, PublicRoster, QrWindow, RequestKind, Reservation, Role, RosterRequest, RosterSettings, Shift, StatusConfig, Stay, VenueData } from '../domain/types';
+import type { BoardDef, PassSettings, MorningSettings, Branding, Member, MenuChoice, ModuleKey, OnDuty, PublicRoster, QrWindow, RequestKind, Reservation, Role, RosterRequest, RosterSettings, Shift, StatusConfig, Stay, VenueData } from '../domain/types';
 import { decideRequest as decideRequestFx, inSeason, REQUEST_ERROR_TEXT, requestErrors, sickEffects, takeError } from '../domain/requests';
 import { buildGuestMenu, cleanCounts, newQrToken, partyKey } from '../domain/guestMenu';
 import { moduleAllowed } from '../domain/modules';
@@ -86,6 +86,10 @@ export class DemoRepo implements Repo {
     }
     // Garage/Massage/Fahrrad: Buchungen für alle mit einem der Module, Anwesenheit mit Massage (Ressourcen pflegt nur der Admin)
     const v = db.data[venueId].venue;
+    if (what === 'morningTemplates' || what === 'morningIssues') {
+      if (!moduleAllowed(v, 'morgenpost', m.role)) throw new RepoError('forbidden', 'Keine Berechtigung für die Morgenpost.');
+      return;
+    }
     if (what === 'dueGroups' || what === 'dueItems') {
       if (!moduleAllowed(v, 'faelligkeiten', m.role)) throw new RepoError('forbidden', 'Keine Berechtigung für die Fälligkeiten.');
       return;
@@ -515,6 +519,13 @@ export class DemoRepo implements Repo {
     this.guard(venueId, '*');
     // Module gehören zum Betrieb, nicht zum Datenstand (wie in der DB)
     this.mutate(venueId, (cur, db) => { db.data[venueId] = normalizeVenueData({ ...structuredClone(data), venue: { id: venueId, name: data.venue.name, modules: cur.venue.modules ?? [], rosterSettings: cur.venue.rosterSettings } }); });
+  }
+  async uploadMorningImage(venueId: string, file: File): Promise<string> { return this.uploadBackground(venueId, file); }
+  async setMorningSettings(venueId: string, s: MorningSettings) {
+    this.guard(venueId, 'venue');
+    let name = '';
+    this.mutate(venueId, d => { d.venue.morningSettings = { ...s }; name = d.venue.name; });
+    this.emit([{ kind: 'venue', type: 'upsert', name, morningSettings: s }]);
   }
   async uploadBackground(_venueId: string, file: File): Promise<string> {
     if (file.size > 1_500_000) throw new RepoError('other', 'Bild zu groß (max. 1,5 MB im Demo-Modus)');

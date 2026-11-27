@@ -21,6 +21,7 @@ import { OrdersView } from './views/OrdersView';
 import { ChefView, PassView } from './views/PassView';
 import { BikeView, GarageView, MassageView } from './views/ExtrasView';
 import { DueView } from './views/DueView';
+import { MorningView } from './views/MorningView';
 import { PublicRoster } from './views/PublicRoster';
 
 /** Öffentlicher Lesezugang /p/<token> läuft ohne Anmeldung, alles andere über die angemeldete App */
@@ -46,7 +47,7 @@ function MainApp() {
   if (phase !== 'ready' || !role || !data) return <><Gate /><Feedback /></>;
   const views = viewsFor(role, data.venue, data.departments, user.id, EDITION);
   if (!views.length) return <><NoAccess /><Feedback /></>;
-  const el = { live: <LiveView />, zeit: <TimelineView />, res: <ReservationsView />, hotel: <HotelView />, menue: <MenuView />, dienst: <RosterView />, pass: <PassView />, chef: <ChefView />, garage: <GarageView />, massage: <MassageView />, fahrrad: <BikeView />, faellig: <DueView />, bestell: <OrdersView />, berichte: <ReportsView />, editor: <EditorView />, settings: <SettingsView /> };
+  const el = { live: <LiveView />, zeit: <TimelineView />, res: <ReservationsView />, hotel: <HotelView />, menue: <MenuView />, dienst: <RosterView />, pass: <PassView />, chef: <ChefView />, garage: <GarageView />, massage: <MassageView />, fahrrad: <BikeView />, faellig: <DueView />, morgenpost: <MorningView />, bestell: <OrdersView />, berichte: <ReportsView />, editor: <EditorView />, settings: <SettingsView /> };
   return (
     <>
       <Routes>

@@ -1,11 +1,11 @@
 /** Datenzugriff über Supabase (Postgres + Auth + Realtime + Storage) */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { MAX_ROOMS_PER_TABLE } from '../domain/constants';
-import type { BoardDef, PassSettings, Branding, ModuleKey, OnDuty, PublicRoster, QrWindow, RequestKind, Reservation, Role, RosterSettings, StatusConfig, Stay, VenueData } from '../domain/types';
+import type { BoardDef, PassSettings, MorningSettings, Branding, ModuleKey, OnDuty, PublicRoster, QrWindow, RequestKind, Reservation, Role, RosterSettings, StatusConfig, Stay, VenueData } from '../domain/types';
 import type { GuestMenuData } from '../domain/guestMenu';
 import { addDays, today } from '../lib/time';
 import { entityFromDb, entityToDb, fromDb, KIND_OF, TABLE_OF, toDb } from './mapping';
-import { DUE_KEYS, ENTITY_KEYS, EXTRA_KEYS, ORDER_KEYS, ROSTER_BASE_KEYS, ROSTER_KEYS, ROSTER_PLAN_KEYS, RepoError, type AuthUser, type ChangeEvent, type EntityKey, type EntityMap, type LiveState, type Membership, type Repo } from './repo';
+import { DUE_KEYS, MORNING_KEYS, ENTITY_KEYS, EXTRA_KEYS, ORDER_KEYS, ROSTER_BASE_KEYS, ROSTER_KEYS, ROSTER_PLAN_KEYS, RepoError, type AuthUser, type ChangeEvent, type EntityKey, type EntityMap, type LiveState, type Membership, type Repo } from './repo';
 
 const INITIAL_URL = typeof location !== 'undefined' ? location.href : '';
 
@@ -55,6 +55,7 @@ export class SupabaseRepo implements Repo {
   private passReady = true;
   private extrasReady = true;
   private dueReady = true;
+  private morningReady = true;
   private requestsReady = true;
 
   constructor(url: string, key: string, headers?: Record<string, string>) {
@@ -179,7 +180,7 @@ export class SupabaseRepo implements Repo {
   async loadVenue(venueId: string, venueName: string, historyDays: number): Promise<VenueData> {
     const cutoff = addDays(today(), -historyDays);
     const byVenue = (q: any) => q.eq('venue_id', venueId).order('id');
-    const [rooms, stations, tables, decor, combos, layouts, services, blocks, stays, reservations, audit, venue, ingredients, dishes, menus, roster, choices, orders, passCalls, extras, due] = await Promise.all([
+    const [rooms, stations, tables, decor, combos, layouts, services, blocks, stays, reservations, audit, venue, ingredients, dishes, menus, roster, choices, orders, passCalls, extras, due, morning] = await Promise.all([
       this.all('rooms', byVenue), this.all('stations', byVenue), this.all('dining_tables', byVenue), this.all('decor', byVenue),
       this.all('table_combos', byVenue), this.all('layouts', byVenue), this.all('services', byVenue),
       this.all('table_blocks', q => byVenue(q).gte('date', cutoff)),
@@ -188,10 +189,10 @@ export class SupabaseRepo implements Repo {
       run<any[]>(this.sb.from('audit_log').select('*').eq('venue_id', venueId).order('ts', { ascending: false }).limit(300)),
       run<any>(this.sb.from('venues').select('*').eq('id', venueId).maybeSingle()),
       this.all('ingredients', byVenue), this.all('dishes', byVenue), this.all('menus', q => byVenue(q).gte('date', cutoff)),
-      this.loadRoster(venueId, cutoff), this.loadChoices(venueId), this.loadOrders(venueId), this.loadPass(venueId), this.loadExtras(venueId, cutoff), this.loadDue(venueId)
+      this.loadRoster(venueId, cutoff), this.loadChoices(venueId), this.loadOrders(venueId), this.loadPass(venueId), this.loadExtras(venueId, cutoff), this.loadDue(venueId), this.loadMorning(venueId, cutoff)
     ]);
     return {
-      venue: { id: venueId, name: venue?.name ?? venueName, modules: this.rosterReady ? venue?.modules ?? [] : [], rosterSettings: venue?.roster_settings ?? {}, branding: venue?.branding ?? undefined, statusConfig: venue?.status_config ?? {}, qrToken: venue?.qr_token ?? undefined, qrWindow: venue?.qr_window ?? undefined, moduleRoles: venue?.module_roles ?? undefined, boardConfig: venue?.board_config ?? undefined, passSettings: venue?.pass_settings ?? undefined, loginCode: venue?.login_code ?? null },
+      venue: { id: venueId, name: venue?.name ?? venueName, modules: this.rosterReady ? venue?.modules ?? [] : [], rosterSettings: venue?.roster_settings ?? {}, branding: venue?.branding ?? undefined, statusConfig: venue?.status_config ?? {}, qrToken: venue?.qr_token ?? undefined, qrWindow: venue?.qr_window ?? undefined, moduleRoles: venue?.module_roles ?? undefined, boardConfig: venue?.board_config ?? undefined, passSettings: venue?.pass_settings ?? undefined, morningSettings: venue?.morning_settings ?? undefined, loginCode: venue?.login_code ?? null },
       rooms: rooms.map(fromDb.rooms).sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name)),
       stations: stations.map(fromDb.stations), tables: tables.map(fromDb.tables), decor: decor.map(fromDb.decor),
       combos: combos.map(fromDb.combos), layouts: layouts.map(fromDb.layouts),
@@ -202,7 +203,7 @@ export class SupabaseRepo implements Repo {
       dishes: dishes.map(fromDb.dishes).sort((a, b) => a.name.localeCompare(b.name, 'de')), menus: menus.map(fromDb.menus),
       // nur Auswahl zu geladenen Menüs (ältere fallen weg)
       menuChoices: choices.filter(c => menus.some(m => m.id === c.menuId)),
-      ...roster, ...orders, passCalls, ...extras, ...due
+      ...roster, ...orders, passCalls, ...extras, ...due, ...morning
     };
   }
   /** Gäste-Auswahl der Menüs (QR); fehlt die Migration noch, bleibt die Liste leer */
@@ -270,6 +271,19 @@ export class SupabaseRepo implements Repo {
       if (!/42P01|PGRST205|does not exist|Could not find the table/.test(String(e?.message) + (e?.code ?? ''))) throw e;
       this.dueReady = false;
       return { dueGroups: [], dueItems: [] };
+    }
+  }
+  /** Morgenpost (Modul): Vorlagen und Tagesausgaben ab dem Stichtag; fehlt die Migration, bleibt alles leer */
+  private async loadMorning(venueId: string, cutoff: string) {
+    const byVenue = (q: any) => q.eq('venue_id', venueId).order('id');
+    try {
+      const [t, i] = await Promise.all([this.all('morning_templates', byVenue), this.all('morning_issues', q => byVenue(q).gte('date', cutoff))]);
+      this.morningReady = true;
+      return { morningTemplates: t.map(fromDb.morningTemplates), morningIssues: i.map(fromDb.morningIssues) };
+    } catch (e: any) {
+      if (!/42P01|PGRST205|does not exist|Could not find the table/.test(String(e?.message) + (e?.code ?? ''))) throw e;
+      this.morningReady = false;
+      return { morningTemplates: [], morningIssues: [] };
     }
   }
   async dueStaff(venueId: string) {
@@ -350,7 +364,8 @@ export class SupabaseRepo implements Repo {
     const orders = this.ordersReady ? ['supplier_orders', 'order_products', 'order_suppliers'] : [];
     const extras = this.extrasReady ? ['resource_bookings', 'resource_presence', 'massage_therapies', 'hotel_resources'] : [];
     const due = this.dueReady ? ['due_items', 'due_groups'] : [];
-    for (const t of [...due, ...extras, ...orders, ...roster, 'menus', 'dishes', 'ingredients', 'reservations', 'stays', 'table_blocks', 'table_combos', 'layouts', 'decor', 'dining_tables', 'stations', 'rooms', 'services'])
+    const morning = this.morningReady ? ['morning_issues', 'morning_templates'] : [];
+    for (const t of [...morning, ...due, ...extras, ...orders, ...roster, 'menus', 'dishes', 'ingredients', 'reservations', 'stays', 'table_blocks', 'table_combos', 'layouts', 'decor', 'dining_tables', 'stations', 'rooms', 'services'])
       await run(this.sb.from(t).delete().eq('venue_id', venueId));
     for (const k of ENTITY_KEYS) {
       if ((!this.rosterReady && ROSTER_KEYS.includes(k)) || (!this.planReady && ROSTER_PLAN_KEYS.includes(k))) continue;
@@ -362,6 +377,7 @@ export class SupabaseRepo implements Repo {
     // Buchungen verweisen auf Aufenthalte → nach den Aufenthalten
     if (this.extrasReady) for (const k of EXTRA_KEYS) await this.upsert(venueId, k, (d[k] ?? []) as any);
     if (this.dueReady) for (const k of DUE_KEYS) await this.upsert(venueId, k, (d[k] ?? []) as any);
+    if (this.morningReady) for (const k of MORNING_KEYS) await this.upsert(venueId, k, (d[k] ?? []) as any);
   }
   private async upsertStaysRaw(venueId: string, stays: Stay[]) {
     for (let i = 0; i < stays.length; i += 500)
@@ -385,6 +401,19 @@ export class SupabaseRepo implements Repo {
   }
   async setBoardConfig(venueId: string, cfg: BoardDef[]) {
     await run(this.sb.from('venues').update({ board_config: cfg }).eq('id', venueId));
+  }
+  async setMorningSettings(venueId: string, s: MorningSettings) {
+    const { error } = await this.sb.from('venues').update({ morning_settings: s }).eq('id', venueId);
+    if (error) {
+      if (/morning_settings/.test(error.message)) throw new RepoError('other', 'Die Morgenpost ist in der Datenbank noch nicht eingerichtet (Migration 20261128000000_morgenpost.sql im Supabase SQL Editor ausführen).');
+      throw new RepoError('other', error.message);
+    }
+  }
+  async uploadMorningImage(venueId: string, file: File) {
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const path = `${venueId}/${crypto.randomUUID()}.${ext}`;
+    await run(this.sb.storage.from('morgenpost').upload(path, file, { upsert: false, contentType: file.type }));
+    return this.sb.storage.from('morgenpost').getPublicUrl(path).data.publicUrl;
   }
   async setPassSettings(venueId: string, s: PassSettings) {
     await run(this.sb.from('venues').update({ pass_settings: s }).eq('id', venueId));
@@ -412,12 +441,12 @@ export class SupabaseRepo implements Repo {
     const ch = this.sb.channel(`venue-${venueId}-${crypto.randomUUID()}`);
     const skip = [...(this.rosterReady ? this.planReady ? [] : ROSTER_PLAN_KEYS : ROSTER_KEYS).map(k => TABLE_OF[k]), ...(this.choicesReady ? [] : ['menu_choices']),
       ...(this.ordersReady ? [] : ORDER_KEYS.map(k => TABLE_OF[k])), ...(this.passReady ? [] : ['pass_calls']),
-      ...(this.extrasReady ? [] : EXTRA_KEYS.map(k => TABLE_OF[k])), ...(this.dueReady ? [] : DUE_KEYS.map(k => TABLE_OF[k])), ...(this.requestsReady ? [] : ['roster_requests'])];
+      ...(this.extrasReady ? [] : EXTRA_KEYS.map(k => TABLE_OF[k])), ...(this.dueReady ? [] : DUE_KEYS.map(k => TABLE_OF[k])), ...(this.morningReady ? [] : MORNING_KEYS.map(k => TABLE_OF[k])), ...(this.requestsReady ? [] : ['roster_requests'])];
     const tables = Object.values(TABLE_OF).filter(t => !skip.includes(t)).concat('venues');
     const handle = (p: any) => {
       const table: string = p.table;
       if (table === 'venues') {
-        if (p.new?.id === venueId) onEvent({ kind: 'venue', type: 'upsert', name: p.new.name, modules: this.rosterReady ? p.new.modules : undefined, rosterSettings: p.new.roster_settings, branding: p.new.branding ?? undefined, statusConfig: p.new.status_config ?? undefined, moduleRoles: p.new.module_roles ?? undefined, boardConfig: p.new.board_config ?? undefined, passSettings: p.new.pass_settings ?? undefined });
+        if (p.new?.id === venueId) onEvent({ kind: 'venue', type: 'upsert', name: p.new.name, modules: this.rosterReady ? p.new.modules : undefined, rosterSettings: p.new.roster_settings, branding: p.new.branding ?? undefined, statusConfig: p.new.status_config ?? undefined, moduleRoles: p.new.module_roles ?? undefined, boardConfig: p.new.board_config ?? undefined, passSettings: p.new.pass_settings ?? undefined, morningSettings: p.new.morning_settings ?? undefined });
         return;
       }
       const kind = KIND_OF[table];

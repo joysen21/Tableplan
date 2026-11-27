@@ -22,6 +22,7 @@ test('Küche bestellt bei Agostini per WhatsApp; Historie und Auswertung', async
   const popup = context.waitForEvent('page');
   await page.getByRole('button', { name: 'Per WhatsApp senden' }).click();
   const wa = await popup;
+  await expect.poll(() => wa.url()).toMatch(/^https?:/);
   const u = new URL(wa.url());
   const url = u.href + ' ' + (u.searchParams.get('text') ?? '');
   expect(url).toContain('393661595025');

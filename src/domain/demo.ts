@@ -30,14 +30,14 @@ export function emptyVenueData(venueId: string, name: string): VenueData {
     rooms: [{ id: newId(), name: 'Restaurant', width: 1000, height: 650, backgroundUrl: null, sort: 0 }],
     stations: [], tables: [], decor: [], combos: [], layouts: [], services: defaultServices(), blocks: [], stays: [], reservations: [], audit: [],
     ingredients: [], dishes: [], menus: [], menuChoices: [], departments: [], positions: [], staff: [], shiftTemplates: [], shifts: [], absences: [], publications: [], requests: [],
-    suppliers: [], supplierProducts: [], supplierOrders: [], passCalls: [], hotelResources: [], therapies: [], presence: [], bookings: [], dueGroups: [], dueItems: []
+    suppliers: [], supplierProducts: [], supplierOrders: [], passCalls: [], hotelResources: [], therapies: [], presence: [], bookings: [], dueGroups: [], dueItems: [], morningTemplates: [], morningIssues: []
   };
 }
 
 /** Fehlende Listen/Felder ergänzen (ältere Sicherungen, Demo-Daten aus früheren Versionen) */
 export function normalizeVenueData(d: VenueData): VenueData {
   const L = ['rooms', 'stations', 'tables', 'decor', 'combos', 'layouts', 'services', 'blocks', 'stays', 'reservations', 'audit', 'ingredients', 'dishes', 'menus', 'menuChoices',
-    'departments', 'positions', 'staff', 'shiftTemplates', 'shifts', 'absences', 'publications', 'requests', 'suppliers', 'supplierProducts', 'supplierOrders', 'passCalls', 'hotelResources', 'therapies', 'presence', 'bookings', 'dueGroups', 'dueItems'] as const;
+    'departments', 'positions', 'staff', 'shiftTemplates', 'shifts', 'absences', 'publications', 'requests', 'suppliers', 'supplierProducts', 'supplierOrders', 'passCalls', 'hotelResources', 'therapies', 'presence', 'bookings', 'dueGroups', 'dueItems', 'morningTemplates', 'morningIssues'] as const;
   const out = { ...d } as VenueData;
   for (const k of L) (out as any)[k] = (d as any)[k] ?? [];
   out.venue = { ...d.venue, modules: d.venue?.modules ?? [], qrToken: d.venue?.qrToken || newQrToken() };
@@ -57,7 +57,7 @@ export function demoVenueData(venueId: string, name: string): VenueData {
   const pick = <T,>(a: T[]): T => a[Math.floor(rnd() * a.length)];
   const r1 = newId(), r2 = newId(), sA = newId(), sB = newId(), sC = newId();
   const d: VenueData = {
-    venue: { id: venueId, name, modules: ['dienstplan', 'bestellliste', 'pass', 'garage', 'massage', 'fahrrad', 'faelligkeiten'], qrToken: newQrToken(), branding: { title: 'Hotel Sonnenhof', welcome: 'Herzlich willkommen! Wählen Sie hier Ihr Menü – unsere Küche bereitet es frisch für Sie zu.', welcomeIt: 'Benvenuti! Scegliete qui il vostro menù – la nostra cucina lo prepara fresco per voi.', welcomeEn: 'Welcome! Choose your menu here – our kitchen prepares it fresh for you.', color: '#0F2347', logoUrl: null, coverUrl: null } },
+    venue: { id: venueId, name, modules: ['dienstplan', 'bestellliste', 'pass', 'garage', 'massage', 'fahrrad', 'faelligkeiten', 'morgenpost'], qrToken: newQrToken(), branding: { title: 'Hotel Sonnenhof', welcome: 'Herzlich willkommen! Wählen Sie hier Ihr Menü – unsere Küche bereitet es frisch für Sie zu.', welcomeIt: 'Benvenuti! Scegliete qui il vostro menù – la nostra cucina lo prepara fresco per voi.', welcomeEn: 'Welcome! Choose your menu here – our kitchen prepares it fresh for you.', color: '#0F2347', logoUrl: null, coverUrl: null } },
     rooms: [
       { id: r1, name: 'Restaurant', width: 1000, height: 650, backgroundUrl: null, sort: 0 },
       { id: r2, name: 'Stube', width: 720, height: 500, backgroundUrl: null, sort: 1 }
@@ -65,7 +65,7 @@ export function demoVenueData(venueId: string, name: string): VenueData {
     stations: [{ id: sA, name: 'Revier A', color: '#1f6feb' }, { id: sB, name: 'Revier B', color: '#e36209' }, { id: sC, name: 'Revier Stube', color: '#1a7f37' }],
     tables: [], decor: [], combos: [], layouts: [], services: defaultServices(), blocks: [], stays: [], reservations: [], audit: [],
     ingredients: [], dishes: [], menus: [], menuChoices: [], departments: [], positions: [], staff: [], shiftTemplates: [], shifts: [], absences: [], publications: [], requests: [],
-    suppliers: [], supplierProducts: [], supplierOrders: [], passCalls: [], hotelResources: [], therapies: [], presence: [], bookings: [], dueGroups: [], dueItems: []
+    suppliers: [], supplierProducts: [], supplierOrders: [], passCalls: [], hotelResources: [], therapies: [], presence: [], bookings: [], dueGroups: [], dueItems: [], morningTemplates: [], morningIssues: []
   };
   const T = (roomId: string, nm: string, shape: TableShape, x: number, y: number, w: number, h: number, min: number, max: number, stationId: string, features: TableFeature[] = []) =>
     d.tables.push({ id: newId(), roomId, name: nm, shape, x, y, width: w, height: h, rotation: 0, minPersons: min, maxPersons: max, stationId, features, chairs: true, qrToken: newQrToken() } as DiningTable);
@@ -175,6 +175,7 @@ export function demoVenueData(venueId: string, name: string): VenueData {
   d.suppliers = orderSeed.suppliers; d.supplierProducts = orderSeed.products;
   demoRoster(d);
   demoDue(d);
+  demoMorning(d);
   return d;
 }
 
@@ -348,6 +349,27 @@ function demoDue(d: VenueData) {
     I('Feuerlöscher prüfen', 1, -3, 24, 30, 0), I('Lüftungsanlage Küche reinigen', 0, 0, 6, 14, 1), I('Aufzug TÜV', 1, 9, 12, 30, 2),
     I('HACCP-Schulung Küche', 1, 20, 12, 21, 1), I('Wartung Kaffeemaschine', 0, 45, 3, 14, 3), I('Betriebshaftpflicht verlängern', 3, 70, 12, 60, 0),
     I('Pachtvertrag Parkplatz', 2, 160, 0, 90, 0)
+  ];
+}
+
+/** Morgenpost: Zyklus so, dass heute Tag 1 ist; drei ausgefüllte Vorlagen (ohne Bilder) */
+function demoMorning(d: VenueData) {
+  d.venue.morningSettings = { title: 'Sonnenhof Tagespost', cycleStart: today() };
+  const T = (day: number, content: VenueData['morningTemplates'][number]['content']) => ({ id: newId(), day, content });
+  d.morningTemplates = [
+    T(1, { quote: 'Glück ist das Einzige, was sich verdoppelt, wenn man es teilt.', quoteBy: 'Albert Schweitzer', tipLabel: 'Unser Wandertipp', tipTitle: 'Zur Leadner Alm',
+      tipText: 'Vom Parkplatz beim Dorfzentrum führt der Weg Nr. 16 gemütlich durch Lärchenwiesen hinauf zur Leadner Alm. Oben warten Kaiserschmarrn und ein weiter Blick über das Etschtal.\nZurück geht es über den Waalweg Nr. 14 – ideal am Vormittag.',
+      tipFacts: '1.514 m · 9 km · 2 Std. · mittel', events: [
+        { when: 'Heute, 17 Uhr', title: 'Weinverkostung im Keller', text: 'Acht Weine aus der Region und ein Überraschungswein. Anmeldung an der Rezeption.', image: '' },
+        { when: 'Morgen, 8.30–12 Uhr', title: 'Bauernmarkt am Dorfplatz', text: 'Käse, Speck, Honig und Krapfen direkt vom Hof.', image: '' }],
+      wine: 'Grüner Veltliner, Eisacktal · € 26,–\nVernatsch „Fass Nr. 9“, Girlan · € 25,–' }),
+    T(2, { quote: 'Wer die Natur liebt, wird sie überall finden.', quoteBy: 'Vincent van Gogh', tipLabel: 'Tipp des Tages', tipTitle: 'Gärten von Schloss Trauttmansdorff',
+      tipText: 'Über 80 Gartenlandschaften mit Pflanzen aus aller Welt. Tägliche Führung von 11 bis 12.30 Uhr.', tipFacts: 'Bus 4 ab Meran · ganzjährig bis 15.11.',
+      events: [{ when: 'Heute, 21 Uhr', title: 'Abendführung im Schloss', text: 'Der Schlossherr führt persönlich durch die Burg. Online-Anmeldung erforderlich.', image: '' }],
+      wine: 'Sauvignon Blanc, Terlan · € 32,–' }),
+    T(3, { quote: 'Der Weg ist das Ziel.', quoteBy: 'Konfuzius', tipLabel: 'Tipp des Tages', tipTitle: 'Massage bei Rosi',
+      tipText: 'Wenn das Wetter einmal schlechter ist: Gönnen Sie sich eine Lymphdrainage. Sie regt den Lymphfluss an und entlastet besonders die Beine.',
+      tipFacts: '25 Min. € 35,– · 50 Min. € 70,– · Anmeldung an der Rezeption', events: [], wine: 'Lagrein Riserva, Bozen · € 34,–' })
   ];
 }
 

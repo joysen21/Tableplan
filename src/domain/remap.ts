@@ -26,6 +26,8 @@ export function remapIds(d: VenueData, newId: () => string): VenueData {
     menuChoices: [], // Gäste-Auswahl wird nicht übernommen
     passCalls: [],
     dueGroups: (d.dueGroups ?? []).map(x => ({ ...x, id: m(x.id)! })),
+    morningTemplates: (d.morningTemplates ?? []).map(x => ({ ...x, id: m(x.id)! })),
+    morningIssues: (d.morningIssues ?? []).map(x => ({ ...x, id: m(x.id)! })),
     // Verantwortliche: Mitarbeiter-IDs gibt es im neuen Betrieb nicht – Name bleibt
     dueItems: (d.dueItems ?? []).map(x => ({ ...x, id: m(x.id)!, groupId: m(x.groupId), staffId: null })),
     hotelResources: (d.hotelResources ?? []).map(x => ({ ...x, id: m(x.id)! })),

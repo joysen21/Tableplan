@@ -191,7 +191,7 @@ test('Einstellungen am PC: alle Gruppen mit einem Knopf ein- und ausklappen', as
   await loginDemo(page);
   await page.getByRole('link', { name: 'Einstellungen' }).click();
   const groups = page.locator('details.settings-group');
-  await expect(groups).toHaveCount(14);
+  await expect(groups).toHaveCount(15);
   for (const g of await groups.all()) await expect(g).not.toHaveAttribute('open', '');
   await page.getByRole('button', { name: 'Alle Einstellungen ausklappen' }).click();
   for (const g of await groups.all()) await expect(g).toHaveAttribute('open', '');

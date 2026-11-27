@@ -245,20 +245,23 @@ test('Live-Plan: Zimmernummern am Tisch und in der Liste, Tisch dazunehmen nur i
     return { tableId: tb.id, roomId: tb.roomId, roomNo: v.stays.find((s: any) => s.id === hotel.stayId).roomNo,
       otherRoomTables: v.tables.filter((t: any) => t.roomId !== tb.roomId).map((t: any) => t.name),
       // Tische mit einer Reservierung in diesem Service – dürfen nicht zum Dazunehmen angeboten werden
-      reserved: v.tables.filter((t: any) => t.id !== tb.id && v.reservations.some((r: any) => r.date === day && r.serviceId === svc.id && !['storniert', 'noshow', 'abgeschlossen'].includes(r.status) && r.tableIds.includes(t.id))).map((t: any) => t.name) };
+      reserved: v.tables.filter((t: any) => t.id !== tb.id && t.roomId === tb.roomId && v.reservations.some((r: any) => r.date === day && r.serviceId === svc.id && !['storniert', 'noshow', 'abgeschlossen'].includes(r.status) && r.tableIds.includes(t.id))).map((t: any) => t.name) };
   });
   // Zimmernummer im Plan am Tisch
   await page.mouse.move(700, 400);
   await expect(page.locator(`svg.plan .tb[data-table-id="${info.tableId}"] text`)).toContainText(`Zi. ${info.roomNo}`);
   // rechte Leiste: Zimmernummer hervorgehoben
   await expect(page.locator('.ritem .room-no', { hasText: `Zi. ${info.roomNo}` }).first()).toBeVisible();
-  // Tisch dazunehmen: nur Tische aus demselben Raum
+  // Tisch dazunehmen: alle Tische aus demselben Raum, belegte grau mit Grund und nicht wählbar
   await page.locator(`svg.plan .tb[data-table-id="${info.tableId}"]`).click();
-  const opts = await page.getByLabel('Tisch dazunehmen').locator('option').allTextContents();
+  const sel = page.getByLabel('Tisch dazunehmen');
+  const opts = await sel.locator('option').allTextContents();
   for (const n of info.otherRoomTables) expect(opts.some(o => o.startsWith(n + ' '))).toBe(false);
-  for (const n of info.reserved) expect(opts.some(o => o.startsWith(n + ' '))).toBe(false);
-  expect(opts.length).toBeGreaterThan(1);
-  await page.getByLabel('Tisch dazunehmen').selectOption({ index: 1 });
+  for (const n of info.reserved) expect(opts.some(o => o.startsWith(n + ' '))).toBe(true);
+  for (const o of await sel.locator('option:disabled').allTextContents()) expect(o).toMatch(/ – (belegt: .+|gesperrt)$/);
+  const free = await sel.locator('option:not(:disabled)').allTextContents();
+  expect(free.length).toBeGreaterThan(1);
+  await sel.selectOption({ label: free[1] });
   const confirm = page.getByRole('button', { name: 'Trotzdem speichern' });
   if (await confirm.isVisible({ timeout: 1000 }).catch(() => false)) await confirm.click();
   // Gesamtübersicht der zusammengelegten Tische – immer, mit Personen, Reservierungen und Menü

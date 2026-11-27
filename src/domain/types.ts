@@ -18,7 +18,7 @@ export type Course = 'vorspeise' | 'suppe' | 'zwischengang' | 'hauptgang' | 'bei
 export type Diet = 'vegetarisch' | 'vegan';
 export type TableState = 'frei' | 'reserviert' | 'bald' | 'platziert' | 'rechnung' | 'ueberfaellig' | 'ueberzogen' | 'gesperrt';
 
-export type ModuleKey = 'dienstplan' | 'bestellliste' | 'pass' | 'faelligkeiten' | ExtraModule;
+export type ModuleKey = 'dienstplan' | 'bestellliste' | 'pass' | 'faelligkeiten' | 'morgenpost' | ExtraModule;
 /** modules: zugeschaltete Zusatzmodule des Betriebs */
 /** Erscheinungsbild der Gäste-Speisekarte (QR): Logo, Titelbild, Akzentfarbe, Titel und Begrüßung */
 /** welcomeIt/welcomeEn optional – fehlt die Übersetzung, erscheint der deutsche Text */
@@ -36,6 +36,8 @@ export interface Venue { id: string; name: string; modules: ModuleKey[]; rosterS
   boardConfig?: BoardDef[];
   /** Pass + Chef: autoReady = abgerufene Gänge gelten sofort als fertig (Küche muss nicht bestätigen) */
   passSettings?: PassSettings;
+  /** Morgenpost: Titel, Zyklusstart, Wetterort */
+  morningSettings?: MorningSettings;
   /** Firmenkürzel für die Anmeldung mit Benutzercode */
   loginCode?: string | null }
 
@@ -62,6 +64,21 @@ export interface Booking {
   id: string; module: ExtraModule; resourceId: string; stayId: string; starts: string; ends: string;
   therapyId: string | null; plate: string; ev: boolean; part: BikePart | null; price: number | null; note: string; createdBy: string; updatedAt?: string;
 }
+
+/* ---------- Modul Morgenpost ---------- */
+export interface MorningEvent { when: string; title: string; text: string; image: string }
+/** Inhalt einer Ausgabe (Vorlage Tag 1–28 bzw. Änderungen für ein Datum) */
+export interface MorningContent {
+  quote: string; quoteBy: string; coverUrl: string;
+  tipLabel: string; tipTitle: string; tipText: string; tipFacts: string; tipImage: string;
+  events: MorningEvent[]; wine: string;
+  /** nur in der Tagesausgabe: Namenstag und Wettertext von Hand (leer = automatisch) */
+  nameday?: string; weatherText?: string;
+}
+export interface MorningTemplate { id: string; day: number; content: Partial<MorningContent>; updatedAt?: string }
+export interface MorningIssue { id: string; date: string; content: Partial<MorningContent>; updatedAt?: string }
+/** Titel, Datum von Tag 1 des 28-Tage-Zyklus, Ort für das Wetter */
+export interface MorningSettings { title?: string; cycleStart?: string; place?: string; lat?: number; lon?: number }
 
 /* ---------- Modul Fälligkeiten ---------- */
 export interface DueGroup { id: string; name: string; sort: number }
@@ -246,6 +263,7 @@ export interface VenueData {
   passCalls: PassCall[];
   hotelResources: HotelResource[]; therapies: Therapy[]; presence: Presence[]; bookings: Booking[];
   dueGroups: DueGroup[]; dueItems: DueItem[];
+  morningTemplates: MorningTemplate[]; morningIssues: MorningIssue[];
 }
 
 export interface SessionUser { id: string; name: string; email: string; role: Role }
