@@ -1190,3 +1190,29 @@ table.pub-team .pub-shift{white-space:normal}
   .mp-preview{all:unset}
   .mp-sheet.print-area{box-shadow:none;position:absolute;left:0;top:0;width:210mm;padding:10mm 11mm;color:var(--ink)}
 }
+/* ---------- Massage: Wochenkalender + WhatsApp ---------- */
+.mw-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);padding:8px 12px 0}
+.mw-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mw-legend i.off,.mw-off{background:repeating-linear-gradient(135deg,var(--panel2) 0 6px,var(--plan-grid) 6px 12px)}
+.mweek-scroll{overflow-x:auto;padding:8px 12px}
+.mweek{display:grid;grid-template-columns:48px 1fr;min-width:700px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mw-heads{display:grid;grid-template-columns:repeat(7,1fr);background:var(--panel2);border-bottom:1px solid var(--line)}
+.mw-corner{background:var(--panel2);border-bottom:1px solid var(--line)}
+.mw-dh{padding:6px;text-align:center;font-size:12px;font-weight:700;border-left:1px solid var(--line)}
+.mw-dh.today{color:var(--hl)}
+.mw-times{position:relative}
+.mw-times span{position:absolute;right:6px;font-size:11px;color:var(--muted);transform:translateY(-1px)}
+.mw-days{display:grid;grid-template-columns:repeat(7,1fr)}
+.mw-day{position:relative;border-left:1px solid var(--line);cursor:copy;background:repeating-linear-gradient(to bottom,transparent 0 43px,var(--plan-grid) 43px 44px)}
+.mw-off{position:absolute;left:0;right:0;pointer-events:none}
+.mw-ev{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid rgba(0,0,0,.15);border-radius:6px;
+  color:#fff;font-size:11px;font-weight:600;line-height:1.15;padding:1px 5px;text-align:left;cursor:grab;touch-action:none}
+.mw-ev b{white-space:nowrap}
+.mw-ev span{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mw-ev.dragging{z-index:5;cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.25);opacity:.92}
+.wa-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.wa-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+@media (max-width:560px){.wa-form{grid-template-columns:1fr}}
+.wa-notes{display:flex;gap:8px;align-items:center;margin:10px 0}
+.wa-preview{background:#dcf8c6;color:#111;border-radius:10px;padding:10px 12px;max-height:320px;overflow:auto;white-space:pre-wrap;font:13px/1.4 system-ui,"Segoe UI",sans-serif;margin:0}
+.wa-actions{justify-content:flex-end;margin-top:10px}

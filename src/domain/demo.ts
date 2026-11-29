@@ -306,10 +306,10 @@ export function demoKitchen(d: VenueData) {
 /** Garage, Massage, Fahrrad: Ressourcen wie in der Migration, dazu ein paar Buchungen von Hotelgästen */
 function demoExtras(d: VenueData) {
   const R = (module: HotelResource['module'], name: string, sort: number, x: Partial<HotelResource> = {}): HotelResource =>
-    ({ id: newId(), module, name, sort, active: true, ev: false, art: '', size: '', ...x });
+    ({ id: newId(), module, name, sort, active: true, ev: false, art: '', size: '', phone: '', ...x });
   d.hotelResources = [
     ...[1, 2, 3, 4, 5, 6].map(i => R('garage', `Platz ${i}`, i, { ev: i <= 2 })),
-    R('massage', 'Lena', 0), R('massage', 'Sofia', 1),
+    R('massage', 'Lena', 0, { phone: '+39 333 123 4567' }), R('massage', 'Sofia', 1, { phone: '+39 347 765 4321' }),
     R('fahrrad', 'E-Bike 1', 0, { art: 'E-Bike', size: 'M' }), R('fahrrad', 'E-Bike 2', 1, { art: 'E-Bike', size: 'L' }),
     R('fahrrad', 'MTB 1', 2, { art: 'Mountainbike', size: 'M' }), R('fahrrad', 'Kinderrad', 3, { art: 'Kinderrad', size: '24"' })
   ];
@@ -333,6 +333,13 @@ function demoExtras(d: VenueData) {
     plate: ['BZ 123 AB', 'M-XY 4711', 'I-AB 99', 'TN 77 KL'][i], ev: i === 0 })));
   if (here[0]) d.bookings.push(B({ module: 'massage', resourceId: lena.id, stayId: here[0].id, ...massageRange(t0, '10:00', 50), therapyId: d.therapies[1].id, price: 85 }));
   if (here[1]) d.bookings.push(B({ module: 'massage', resourceId: lena.id, stayId: here[1].id, ...massageRange(t0, '14:30', 25), therapyId: d.therapies[0].id, price: 45 }));
+  // weitere Behandlungen in den nächsten Tagen (Wochenansicht), nur bei Gästen, die dann noch im Haus sind
+  const later: [number, 'l' | 's', string, number, string][] = [[1, 'l', '11:00', 1, 'schwanger (20. Woche)'], [2, 's', '14:00', 2, ''], [2, 'l', '09:30', 0, 'bitte ohne Öl'], [3, 'l', '15:00', 1, ''], [4, 's', '16:00', 2, '']];
+  later.forEach(([dd, who, at, th], i) => {
+    const date = addDays(t0, dd), s = here.find((x, k) => k >= i % Math.max(1, here.length) && x.departure > date) ?? here.find(x => x.departure > date);
+    if (s) d.bookings.push(B({ module: 'massage', resourceId: (who === 'l' ? lena : sofia).id, stayId: s.id, ...massageRange(date, at, d.therapies[th].duration),
+      therapyId: d.therapies[th].id, price: d.therapies[th].price, note: later[i][4] }));
+  });
   if (here[2]) d.bookings.push(B({ module: 'fahrrad', resourceId: bikes[0].id, stayId: here[2].id, ...bikeRange(t0, 'tag'), part: 'tag' }));
   if (here[3]) d.bookings.push(B({ module: 'fahrrad', resourceId: bikes[2].id, stayId: here[3].id, ...bikeRange(addDays(t0, 1), 'vm'), part: 'vm' }));
 }

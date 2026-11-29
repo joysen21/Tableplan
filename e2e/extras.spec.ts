@@ -184,3 +184,48 @@ test('Garage: ziehen mit Vorschau der neuen Zeit, am Rand verlängern', async ({
   // rechtes Ende liegt jetzt am Zielfeld
   await expect.poll(async () => { const x = (await moved.boundingBox())!; return Math.abs(x.x + x.width - (far.x + far.width)); }).toBeLessThan(8);
 });
+
+test('Massage: Woche als Kalender (filtern, ziehen) und Plan per WhatsApp an die Masseurin', async ({ page, context }) => {
+  await loginDemo(page, 'Eva (Empfang)');
+  await goView(page, 'Massage');
+  await page.getByRole('tab', { name: 'Woche' }).click();
+  const ev = page.locator('.mw-ev');
+  await expect(ev.first()).toBeVisible();
+  await expect(page.locator('.mw-dh.today')).toHaveCount(1);
+  // Filter: nur Sofia → keine Termine von Lena
+  await page.getByLabel('Masseurin').selectOption({ label: 'Sofia' });
+  await expect(page.locator('.mw-ev[aria-label^="Lena"]')).toHaveCount(0);
+  await page.getByLabel('Masseurin').selectOption({ label: 'Alle Masseurinnen' });
+  await page.screenshot({ path: 'test-results/massage-woche.png' });
+
+  // Ziehen: Termin um 2 Stunden nach unten → neue Uhrzeit gespeichert
+  const bar = page.locator('.mw-ev[aria-label^="Lena"]').first();
+  const id = await bar.getAttribute('data-booking');
+  const before = await page.evaluate(i => (Object.values(JSON.parse(localStorage.getItem('tischplan.demo.v2')!).data)[0] as any).bookings.find((b: any) => b.id === i).starts, id);
+  const bb = (await bar.boundingBox())!;
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + 6 + 88, { steps: 8 });
+  await page.mouse.up();
+  const after = () => page.evaluate(i => (Object.values(JSON.parse(localStorage.getItem('tischplan.demo.v2')!).data)[0] as any).bookings.find((b: any) => b.id === i).starts, id);
+  const h = (s: string) => Number(s.slice(11, 13)) * 60 + Number(s.slice(14, 16));
+  await expect.poll(async () => h(await after()) - h(before)).toBe(120);
+
+  // WhatsApp: Woche, Vorschau, öffnet wa.me mit Lenas Nummer
+  await page.getByRole('button', { name: 'WhatsApp' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Massage-Plan per WhatsApp' });
+  await expect(dlg.getByRole('button', { name: /^Woche ab/ })).toHaveAttribute('aria-pressed', 'true');
+  const preview = dlg.getByLabel('Vorschau der Nachricht');
+  await expect(preview).toContainText('Massage-Plan Lena');
+  await expect(preview).toContainText(/Zi\. \S+ · \S+/);
+  await dlg.getByLabel('Gast nennen als').selectOption('zimmer');
+  await expect(preview).not.toContainText(/Zi\. \S+ · /);
+  await dlg.getByRole('button', { name: /^Tag / }).click();
+  await expect(preview).toContainText(/Anwesend|Keine Termine|\d\d:\d\d–/);
+  const popup = context.waitForEvent('page');
+  await dlg.getByRole('button', { name: 'In WhatsApp öffnen' }).click();
+  const wa = await popup;
+  await expect.poll(() => wa.url()).toMatch(/^https?:/);
+  const u = new URL(wa.url());
+  expect(u.href + ' ' + (u.searchParams.get('text') ?? '')).toContain('393331234567');
+});

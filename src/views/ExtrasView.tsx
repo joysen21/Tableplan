@@ -1,7 +1,8 @@
 /** Module Garage, Massage, Fahrrad: Belegungsraster je Ressource, Buchung nur für Hotelgäste, Doppelbuchung gesperrt.
  *  Garage: 14 Nächte · Fahrrad: Woche mit Vormittag/Nachmittag · Massage: Tages-Zeitleiste je Masseurin + Anwesenheit. */
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Trash2 } from '../ui/icons';
+import { ChevronLeft, ChevronRight, Plus, Send, Trash2 } from '../ui/icons';
+import { MassageWeek, MassageWhatsApp } from './MassageWeek';
 import {
   BIKE_PARTS, EXTRA_LABEL, bikeCols, bikeRange, bookingConflicts, bookingWarnings, fmtDay, freeResources, garageCols, garageDays, garageRange,
   bikeHalves, bikeSpan, massageCols, massageRange, movedBike, movedGarage, movedMassage, presentFor, resizedBike, resizedGarage, resizedMassage, type Half, resourcesOf, spanOf, stayLabel, staysBetween, weekMonday, type GridCol
@@ -213,13 +214,14 @@ export function BikeView() {
 export function MassageView() {
   const d = useData();
   const ui = useUi();
-  const [tab, setTab] = useState<'tag' | 'anwesenheit'>('tag');
+  const [tab, setTab] = useState<'tag' | 'woche' | 'anwesenheit'>('tag');
   const [open, setOpen] = useState<{ b: Booking; isNew: boolean } | null>(null);
+  const [wa, setWa] = useState<'tag' | 'woche' | null>(null);
   const rows = resourcesOf(d, 'massage');
   const cols = massageCols(ui.date);
   const therapy = d.therapies.filter(t => t.active).sort((a, b) => a.sort - b.sort)[0];
-  const add = (r: HotelResource | undefined, start: string) => setOpen({ b: blank('massage', {
-    resourceId: r?.id ?? '', therapyId: therapy?.id ?? null, price: therapy?.price ?? null, ...massageRange(ui.date, start, therapy?.duration ?? 50) }), isNew: true });
+  const add = (r: HotelResource | undefined, start: string, date = ui.date) => setOpen({ b: blank('massage', {
+    resourceId: r?.id ?? '', therapyId: therapy?.id ?? null, price: therapy?.price ?? null, ...massageRange(date, start, therapy?.duration ?? 50) }), isNew: true });
   const change = useBookingChange();
   const day = d.bookings.filter(b => b.module === 'massage' && b.starts.startsWith(ui.date)).sort((a, b) => a.starts.localeCompare(b.starts));
   const sum = day.reduce((a, b) => a + (b.price ?? 0), 0);
@@ -227,13 +229,17 @@ export function MassageView() {
     <div className="extras">
       <div className="seg" role="tablist" aria-label="Ansicht">
         <button role="tab" className="btn" aria-selected={tab === 'tag'} aria-pressed={tab === 'tag'} onClick={() => setTab('tag')}>Tagesplan</button>
+        <button role="tab" className="btn" aria-selected={tab === 'woche'} aria-pressed={tab === 'woche'} onClick={() => setTab('woche')}>Woche</button>
         <button role="tab" className="btn" aria-selected={tab === 'anwesenheit'} aria-pressed={tab === 'anwesenheit'} onClick={() => setTab('anwesenheit')}>Anwesenheit</button>
       </div>
       {tab === 'tag' ? (
         <div className="panel">
           <div className="xhead">
             <DateBar step={1} label={`${day.length} Behandlungen · ${sum.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}`} />
-            <button className="btn primary small" onClick={() => add(rows[0], '09:00')}><Plus />Buchung</button>
+            <div className="row">
+              <button className="btn small" onClick={() => setWa('tag')} disabled={!rows.length}><Send />WhatsApp</button>
+              <button className="btn primary small" onClick={() => add(rows[0], '09:00')}><Plus />Buchung</button>
+            </div>
           </div>
           {!rows.length ? <p className="muted pad">Noch keine Masseurinnen – in Einstellungen → Module anlegen.</p>
             : <ResourceGrid mod="massage" rows={rows} cols={cols} colW={34} rowH={84}
@@ -248,8 +254,12 @@ export function MassageView() {
               <b>{b.starts.slice(11)}–{b.ends.slice(11)}</b> {byId(d.hotelResources, b.resourceId)?.name} · {stayLabel(byId(d.stays, b.stayId))} · {byId(d.therapies, b.therapyId)?.name ?? 'Behandlung'}
               {b.price != null && <span className="muted"> · {b.price.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</span>}</button></li>))}</ul>}
         </div>
+      ) : tab === 'woche' ? (
+        <MassageWeek dateBar={label => <DateBar step={7} label={label} />} onAdd={add} onOpen={b => setOpen({ b, isNew: false })}
+          onMove={(b, next) => change(b, next, 'verschoben')} onWhatsApp={() => setWa('woche')} />
       ) : <PresenceWeek />}
       {open && <BookingDialog initial={open.b} isNew={open.isNew} onClose={() => setOpen(null)} />}
+      {wa && <MassageWhatsApp span={wa} onClose={() => setWa(null)} />}
     </div>
   );
 }

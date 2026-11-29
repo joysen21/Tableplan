@@ -53,7 +53,8 @@ export interface SupplierOrder { id: string; supplierId: string; createdAt: stri
 /* ---------- Module Garage, Massage, Fahrrad ---------- */
 export type ExtraModule = 'garage' | 'massage' | 'fahrrad';
 /** Stellplatz (ev = Ladeplatz), Masseurin oder Fahrrad (art, size) */
-export interface HotelResource { id: string; module: ExtraModule; name: string; sort: number; active: boolean; ev: boolean; art: string; size: string }
+/** phone: nur Massage – Nummer der Masseurin für den WhatsApp-Versand ihres Plans */
+export interface HotelResource { id: string; module: ExtraModule; name: string; sort: number; active: boolean; ev: boolean; art: string; size: string; phone: string }
 export interface Therapy { id: string; name: string; duration: number; price: number; sort: number; active: boolean }
 /** Anwesenheit einer Masseurin an einem Tag (HH:MM) */
 export interface Presence { id: string; resourceId: string; date: string; start: string; end: string }

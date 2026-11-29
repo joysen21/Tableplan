@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { emptyVenueData, newId } from './demo';
 import {
-  bikeCols, bikeRange, bookingConflicts, bookingWarnings, freeResources, garageCols, garageRange, bikeSpan, garageDays, massageCols, movedGarage, resizedGarage, massageRange, movedBike, movedMassage, presentFor, resizedBike, resizedMassage, spanOf, staysBetween, weekMonday
+  bikeCols, bikeRange, bookingConflicts, bookingWarnings, freeResources, garageCols, garageRange, bikeSpan, garageDays, massageCols, movedGarage, resizedGarage, massageRange, movedBike, movedMassage, presentFor, resizedBike, resizedMassage, spanOf, staysBetween, weekMonday, massagePlanText
 } from './extras';
 import type { Booking, HotelResource, Stay } from './types';
 
 const R = (module: HotelResource['module'], name: string, x: Partial<HotelResource> = {}): HotelResource =>
-  ({ id: newId(), module, name, sort: 0, active: true, ev: false, art: '', size: '', ...x });
+  ({ id: newId(), module, name, sort: 0, active: true, ev: false, art: '', size: '', phone: '', ...x });
 const stay = (roomNo: string, arrival: string, departure: string): Stay => ({ id: newId(), roomNo, name: 'Gast ' + roomNo, adults: 2, children: 0, arrival, departure, board: 'HP',
   phone: '', allergies: '', allergens: [], notes: '', vip: false, times: {}, tableIds: [] });
 const B = (x: Partial<Booking> & Pick<Booking, 'module' | 'resourceId' | 'stayId' | 'starts' | 'ends'>): Booking =>
@@ -88,5 +88,46 @@ describe('Garage, Massage, Fahrrad', () => {
     expect(staysBetween(d, '2026-10-05').map(s => s.roomNo)).toEqual(['3', '12']);
     expect(weekMonday('2026-10-22')).toBe('2026-10-19');
     expect(weekMonday('2026-10-19')).toBe('2026-10-19');
+  });
+});
+
+describe('Massage-Plan per WhatsApp', () => {
+  const setup = () => {
+    const d = emptyVenueData('v', 'Hotel Test');
+    const rosi = R('massage', 'Rosi', { phone: '+39 333 1234567' });
+    d.hotelResources.push(rosi);
+    const s = stay('103', '2026-11-28', '2026-12-05');
+    s.name = 'Huber';
+    d.stays.push(s);
+    d.therapies.push({ id: 't1', name: 'Rückenmassage', duration: 25, price: 45, sort: 0, active: true });
+    d.presence.push({ id: newId(), resourceId: rosi.id, date: '2026-11-30', start: '09:00', end: '17:00' });
+    d.bookings.push(
+      B({ module: 'massage', resourceId: rosi.id, stayId: s.id, ...massageRange('2026-11-30', '14:30', 25), therapyId: 't1', note: 'ohne Öl' }),
+      B({ module: 'massage', resourceId: rosi.id, stayId: s.id, ...massageRange('2026-11-30', '10:00', 25), therapyId: 't1' }),
+      B({ module: 'massage', resourceId: rosi.id, stayId: s.id, ...massageRange('2026-12-02', '11:00', 25), therapyId: 't1' }));
+    return { d, rosi };
+  };
+  it('Tag: Anwesenheit, Termine nach Uhrzeit, Name und Bemerkung', () => {
+    const { d, rosi } = setup();
+    expect(massagePlanText(d, rosi.id, '2026-11-30', 1, { guest: 'name', notes: true })).toBe([
+      '*Massage-Plan Rosi*', '*Montag, 30.11.*\nAnwesend 09:00–17:00', '',
+      '10:00–10:25  Rückenmassage\n      Zi. 103 · Huber\n\n14:30–14:55  Rückenmassage\n      Zi. 103 · Huber\n      ⚠ ohne Öl',
+      '', '2 Behandlungen', '– Hotel Test'].join('\n'));
+  });
+  it('ohne Name und Bemerkung: nur Zimmer', () => {
+    const { d, rosi } = setup();
+    const t = massagePlanText(d, rosi.id, '2026-11-30', 1, { guest: 'zimmer', notes: false });
+    expect(t).toContain('      Zi. 103\n');
+    expect(t).not.toContain('Huber');
+    expect(t).not.toContain('Öl');
+  });
+  it('Woche: jeder Tag mit Anwesenheit oder frei, Summe', () => {
+    const { d, rosi } = setup();
+    const t = massagePlanText(d, rosi.id, '2026-11-30', 7, { guest: 'name', notes: true });
+    expect(t.startsWith('*Massage-Plan Rosi*\n*Woche 30.11.–06.12.*')).toBe(true);
+    expect(t).toContain('*Mo 30.11.* · da 09:00–17:00');
+    expect(t).toContain('*Di 01.12.* · frei');
+    expect(t).toContain('*Mi 02.12.* · nicht eingetragen\n11:00–11:25  Rückenmassage');
+    expect(t).toContain('\n3 Behandlungen\n');
   });
 });

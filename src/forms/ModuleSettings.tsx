@@ -90,6 +90,11 @@ export function ResourceSettings({ mod }: { mod: ExtraModule }) {
             <input aria-label={`Größe ${r.name}`} defaultValue={r.size} key={'s' + r.size} placeholder="Größe" style={{ width: 80 }}
               onBlur={e => { const v = e.target.value.trim(); if (v !== r.size) save(r, { size: v }, 'Größe ' + v); }} />
           </>}
+          {mod === 'massage' && <>
+            <input aria-label={`Telefon ${r.name}`} type="tel" defaultValue={r.phone} key={'p' + r.phone} placeholder="Telefon für WhatsApp, +39 …" style={{ flex: 2, minWidth: 140 }}
+              onBlur={e => { const v = e.target.value.trim(); if (v !== r.phone) save(r, { phone: v }, 'Telefon ' + v); }} />
+            <small className="muted" title="So wird die Nummer für WhatsApp verwendet">{r.phone ? `wa.me/${waNumber(r.phone)}` : 'keine Nummer'}</small>
+          </>}
           <label className="chk"><input type="checkbox" checked={r.active} aria-label={`${r.name} aktiv`} onChange={e => save(r, { active: e.target.checked }, e.target.checked ? 'aktiv' : 'inaktiv')} /> aktiv</label>
           <button className="btn small icon ghost danger" aria-label={`${L.one} ${r.name} löschen`} title="Löschen" onClick={async () => {
             const n = d.bookings.filter(b => b.resourceId === r.id).length;
@@ -99,7 +104,7 @@ export function ResourceSettings({ mod }: { mod: ExtraModule }) {
         </div>
       ))}
       {mod === 'fahrrad' && <datalist id="bike-arts">{BIKE_ARTS.map(a => <option key={a} value={a} />)}</datalist>}
-      <button className="btn small" onClick={() => store.upsert('hotelResources', [{ id: newId(), module: mod, name: `${L.one} ${list.length + 1}`, sort: list.length, active: true, ev: false, art: '', size: '' }], [`${L.one} angelegt`, ''])}><Plus />{L.one}</button>
+      <button className="btn small" onClick={() => store.upsert('hotelResources', [{ id: newId(), module: mod, name: `${L.one} ${list.length + 1}`, sort: list.length, active: true, ev: false, art: '', size: '', phone: '' }], [`${L.one} angelegt`, ''])}><Plus />{L.one}</button>
     </div>
   );
 }

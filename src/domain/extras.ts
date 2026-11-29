@@ -157,3 +157,41 @@ export function weekMonday(date: string): string {
   const wd = (new Date(date + 'T12:00:00').getDay() + 6) % 7;
   return addDays(date, -wd);
 }
+
+/* ---------- Massage: Plan per WhatsApp an die Masseurin ---------- */
+export interface MassageTextOpts { /** Gast nennen als: nur Zimmer oder Zimmer + Name */ guest: 'zimmer' | 'name'; /** Bemerkungen der Buchung mitsenden */ notes: boolean }
+const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const ddmm = (date: string) => `${date.slice(8, 10)}.${date.slice(5, 7)}.`;
+
+/** Text für WhatsApp: Plan einer Masseurin für einen Tag (days = 1) oder eine Woche ab `from` (*fett* = WhatsApp-Format) */
+export function massagePlanText(d: VenueData, resourceId: string, from: string, days: number, opts: MassageTextOpts): string {
+  const r = byId(d.hotelResources, resourceId);
+  const dates = Array.from({ length: days }, (_, i) => addDays(from, i));
+  const presence = (date: string) => d.presence.find(p => p.resourceId === resourceId && p.date === date);
+  const list = (date: string) => d.bookings.filter(b => b.module === 'massage' && b.resourceId === resourceId && b.starts.startsWith(date))
+    .sort((a, b) => a.starts.localeCompare(b.starts));
+  const line = (b: Booking) => {
+    const s = byId(d.stays, b.stayId);
+    const guest = s ? `Zi. ${s.roomNo}${opts.guest === 'name' && s.name ? ` · ${s.name}` : ''}` : 'Gast unbekannt';
+    return [`${b.starts.slice(11)}–${b.ends.slice(11)}  ${byId(d.therapies, b.therapyId)?.name ?? 'Behandlung'}`, `      ${guest}`,
+      ...(opts.notes && b.note.trim() ? [`      ⚠ ${b.note.trim()}`] : [])].join('\n');
+  };
+  const out = [`*Massage-Plan ${r?.name ?? ''}*`];
+  let n = 0;
+  if (days === 1) {
+    const p = presence(from), l = list(from);
+    n = l.length;
+    out.push(`*${WD_LONG[new Date(from + 'T12:00:00').getDay()]}, ${ddmm(from)}*${p ? `\nAnwesend ${p.start}–${p.end}` : ''}`, '', l.length ? l.map(line).join('\n\n') : 'Keine Termine');
+  } else {
+    out.push(`*Woche ${ddmm(dates[0])}–${ddmm(dates[dates.length - 1])}*`);
+    for (const date of dates) {
+      const p = presence(date), l = list(date);
+      n += l.length;
+      out.push('', `*${fmtShort(date)}*${p ? ` · da ${p.start}–${p.end}` : l.length ? ' · nicht eingetragen' : ' · frei'}`, ...(l.length ? l.map(line) : p ? ['keine Termine'] : []));
+    }
+  }
+  out.push('', `${n} ${n === 1 ? 'Behandlung' : 'Behandlungen'}`);
+  const house = d.venue.branding?.title || d.venue.name;
+  if (house) out.push(`– ${house}`);
+  return out.join('\n');
+}
