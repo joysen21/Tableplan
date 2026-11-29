@@ -3,7 +3,7 @@
  * Der Gast gibt seine Zimmernummer ein (Bestätigung mit Namen) und wählt je Gang, wie oft welches Gericht – die Küche sieht die Auswahl sofort.
  * Erscheinungsbild (Logo, Titelbild, Farbe, Begrüßung) legt das Hotel in den Einstellungen fest.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { repo } from '../data';
 import { ALLERGENS, allergenNo } from '../domain/constants';
 import { menuCourses, partyKey, type GuestDish, type GuestMenu, type GuestMenuData, type GuestRoom } from '../domain/guestMenu';
@@ -122,7 +122,8 @@ function MenuChooser({ token, menu, tableName, lang, title, onSaved }: { token: 
   const open = menu.state === 'offen';
   // Gänge mit nur einem Gericht: vorbelegt für alle Personen, die Menge lässt sich wie bei den anderen Gängen ändern (z. B. ohne Dessert)
   const single = useMemo(() => courses.filter(c => menu.items.filter(i => i.course === c).length === 1), [menu]);
-  useEffect(() => {
+  // vor dem ersten Zeichnen vorbelegen – sonst sind die Plus-Knöpfe kurz frei und springen dann auf gesperrt
+  useLayoutEffect(() => {
     if (!room) return;
     const base = { ...room.counts };
     // nur ohne gespeicherte Auswahl vorbelegen – sonst würde ein bewusst abgewählter Gang wieder auftauchen
