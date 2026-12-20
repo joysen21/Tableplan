@@ -145,7 +145,6 @@ test('Editor: Tisch verschieben wird gespeichert', async ({ page }) => {
 test('Seitenmenü in Gruppen: Überschriften, Verwaltung unten; kurze Menüs ohne Überschriften', async ({ page }) => {
   await loginDemo(page);
   const side = page.locator('aside.sidenav');
-  await side.hover();
   await expect(side.locator('.nav-grp-h')).toHaveText(['Restaurant', 'Hotel', 'Küche', 'Büro']);
   await expect(side.getByRole('group', { name: 'Restaurant' }).getByRole('link')).toHaveText(['Live-Plan', 'Zeitleiste', 'Reservierungen', 'Pass']);
   await expect(side.getByRole('group', { name: 'Verwaltung' }).getByRole('link')).toHaveText(['Raumplan-Editor', 'Einstellungen']);
@@ -154,7 +153,7 @@ test('Seitenmenü in Gruppen: Überschriften, Verwaltung unten; kurze Menüs ohn
   expect(await y('Raumplan-Editor')).toBeGreaterThan(await y('Berichte'));
   await page.screenshot({ path: 'test-results/seitenmenue-gruppen.png' });
   // eingeklappt: Überschriften werden zu Trennlinien, Einträge bleiben erreichbar
-  await page.mouse.move(700, 400);
+  await page.getByRole('button', { name: 'Menü einklappen' }).click();
   await expect.poll(async () => (await side.boundingBox())!.width).toBeLessThan(80);
   await page.getByRole('link', { name: 'Hotelgäste' }).click();
   await expect(page).toHaveURL(/hotel/);
@@ -176,38 +175,45 @@ test('Rollen: Küche sieht Berichte und Menü (+ Dienstplan als Küchenleitung),
   await expect(page.getByRole('button', { name: 'Reservierung', exact: true })).toHaveCount(0);
 });
 
-test('Seitenmenü am PC: klappt beim Darüberfahren auf und wieder zu, lässt sich fixieren (wird gemerkt); Einstellungen in Gruppen', async ({ page }) => {
+test('Seitenmenü am PC: Knopf und Strg+B klappen ein/aus (wird gemerkt), schmal mit Namensschild; im schmalen Fenster über dem Inhalt; Einstellungen in Gruppen', async ({ page }) => {
   await loginDemo(page);
   const side = page.locator('aside.sidenav');
   const width = async () => (await side.boundingBox())!.width;
-  await expect(side).toBeVisible();
-  // Standard: schmal (nur Icons)
-  await page.mouse.move(700, 400);
-  await expect.poll(width).toBeLessThan(80);
-  await page.screenshot({ path: 'test-results/seitenmenue-zu.png' });
-  // Maus drüber → klappt über dem Inhalt auf, Inhalt verschiebt sich nicht
-  const mainX = (await page.locator('main').boundingBox())!.x;
-  await side.hover();
+  const mainX = async () => (await page.locator('main').boundingBox())!.x;
+  // breites Fenster: standardmäßig offen, Inhalt daneben; Überfahren ändert nichts
   await expect.poll(width).toBeGreaterThan(200);
-  expect((await page.locator('main').boundingBox())!.x).toBe(mainX);
+  expect(await mainX()).toBeGreaterThan(200);
   await page.screenshot({ path: 'test-results/seitenmenue-offen.png' });
-  // Maus weg → wieder schmal
-  await page.mouse.move(700, 400);
+  // Knopf: schmal, Inhalt rückt nach; Überfahren klappt nicht auf, zeigt aber ein Namensschild
+  await page.getByRole('button', { name: 'Menü einklappen' }).click();
   await expect.poll(width).toBeLessThan(80);
-  // eingeklappt: Ansichten weiter erreichbar
+  await expect.poll(mainX).toBeLessThan(80);
+  await page.getByRole('link', { name: 'Hotelgäste' }).hover();
+  await expect(page.getByRole('tooltip')).toHaveText('Hotelgäste');
+  await page.waitForTimeout(400);
+  expect(await width()).toBeLessThan(80);
+  await page.screenshot({ path: 'test-results/seitenmenue-zu.png' });
   await page.getByRole('link', { name: 'Hotelgäste' }).click();
   await expect(page).toHaveURL(/hotel/);
-  // fixieren: bleibt offen, auch nach Neuladen
-  await side.hover();
-  await page.getByRole('button', { name: 'Menü fixieren' }).click();
-  await page.mouse.move(700, 400);
-  await expect.poll(width).toBeGreaterThan(200);
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  // gemerkt, auch nach Neuladen; Strg+B klappt wieder auf
   await page.reload();
-  await page.mouse.move(700, 400);
-  await expect.poll(width).toBeGreaterThan(200);
-  await page.getByRole('button', { name: 'Menü automatisch einklappen' }).click();
-  await page.mouse.move(700, 400);
   await expect.poll(width).toBeLessThan(80);
+  await page.keyboard.press('Control+b');
+  await expect.poll(width).toBeGreaterThan(200);
+  await expect(page.getByRole('button', { name: 'Menü einklappen' })).toBeVisible();
+  // schmales Fenster (z. B. Tablet): schmal; aufgeklappt liegt die Liste über dem Inhalt und schließt nach der Auswahl
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect.poll(width).toBeLessThan(80);
+  const x = await mainX();
+  await page.getByRole('button', { name: 'Menü ausklappen' }).click();
+  await expect.poll(width).toBeGreaterThan(200);
+  expect(await mainX()).toBe(x);
+  await page.getByRole('link', { name: 'Reservierungen' }).click();
+  await expect(page).toHaveURL(/reservierungen/);
+  await expect.poll(width).toBeLessThan(80);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await expect.poll(width).toBeGreaterThan(200);
 
   await page.getByRole('link', { name: 'Einstellungen' }).click();
   const groups = page.locator('details.settings-group');

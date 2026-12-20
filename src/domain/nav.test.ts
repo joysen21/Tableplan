@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NAV_GROUPS, groupViews, navGroups } from './nav';
+import { NAV_GROUPS, groupViews, loadNavChoice, navGroups, navState } from './nav';
 import { viewsFor, type ViewKey } from './constants';
 import { PATHS } from '../lib/paths';
 import type { Venue } from './types';
@@ -39,5 +39,25 @@ describe('Seitenmenü-Gruppen', () => {
 
   it('„Mehr“ am Handy: übrige Ansichten nach Gruppen', () => {
     expect(keys(groupViews(['berichte', 'settings', 'garage', 'editor']))).toEqual(['hotel:garage', 'buero:berichte', 'verwaltung:editor,settings']);
+  });
+});
+
+describe('Seitenmenü ein-/ausklappen', () => {
+  it('breite Fenster: gemerkte Wahl, Standard offen; nie über dem Inhalt', () => {
+    expect(navState(1400, null, false)).toEqual({ collapsed: false, overlay: false });
+    expect(navState(1280, 'collapsed', false)).toEqual({ collapsed: true, overlay: false });
+    expect(navState(1600, 'open', true)).toEqual({ collapsed: false, overlay: false });
+  });
+  it('schmale Fenster (Tablet): schmal, aufgeklappt nur über dem Inhalt', () => {
+    expect(navState(1024, 'open', false)).toEqual({ collapsed: true, overlay: false });
+    expect(navState(1024, 'collapsed', true)).toEqual({ collapsed: false, overlay: true });
+  });
+  it('gemerkte Wahl; früheres „Menü fixieren“ zählt als offen', () => {
+    const ls = (o: Record<string, string>) => (k: string) => o[k] ?? null;
+    expect(loadNavChoice(ls({}))).toBeNull();
+    expect(loadNavChoice(ls({ 'tischplan.nav.collapsed': '1' }))).toBe('collapsed');
+    expect(loadNavChoice(ls({ 'tischplan.nav.collapsed': '0', 'tischplan.nav.pinned': '0' }))).toBe('open');
+    expect(loadNavChoice(ls({ 'tischplan.nav.pinned': '1' }))).toBe('open');
+    expect(loadNavChoice(ls({ 'tischplan.nav.pinned': '0' }))).toBeNull();
   });
 });

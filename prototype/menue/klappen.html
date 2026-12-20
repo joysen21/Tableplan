@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilia · Menüleiste ein-/ausklappen – Prototyp</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>window.ICONS={"Utensils":"<path class=\"duo\" d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2zM21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3z\"/><path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","ChartGantt":"<path class=\"duo\" d=\"M10 4.5h8v3h-8zM8 9.5h7v3H8zM12 14.5h6v3h-6z\"/><path d=\"M10 6h8\"/><path d=\"M12 16h6\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M8 11h7\"/>","CalendarDays":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>","BedDouble":"<path class=\"duo\" d=\"M2 18v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6zM4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4z\"/><path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\"/><path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\"/><path d=\"M12 4v6\"/><path d=\"M2 18h20\"/>","ChefHat":"<path d=\"M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z\"/><path d=\"M6 17h12\"/>","CalendarClock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","ConciergeBell":"<path d=\"M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1Z\"/><path d=\"M20 16a8 8 0 1 0-16 0\"/><path d=\"M12 4v4\"/><path d=\"M10 4h4\"/>","CookingPot":"<path d=\"M2 12h20\"/><path d=\"M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"m4 8 16-4\"/><path d=\"m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8\"/>","SquareParking":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 17V7h4a3 3 0 0 1 0 6H9\"/>","HandHeart":"<path d=\"M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\"/><path d=\"m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95\"/><path d=\"m2 15 6 6\"/><path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91\"/>","Bike":"<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","CalendarCheck":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","Newspaper":"<path d=\"M15 18h-5\"/><path d=\"M18 14h-8\"/><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2\"/><rect width=\"8\" height=\"4\" x=\"10\" y=\"6\" rx=\"1\"/>","ShoppingCart":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","ChartColumn":"<path class=\"duo\" d=\"M6.5 13h3v4h-3zM11.5 4.5h3V17h-3zM16.5 8.5h3V17h-3z\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","PencilRuler":"<path d=\"M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13\"/><path d=\"m8 6 2-2\"/><path d=\"m18 16 2-2\"/><path d=\"m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","Settings":"<path class=\"duo\" d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915z\"/><path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Pin":"<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>","PinOff":"<path d=\"M12 17v5\"/><path d=\"M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89\"/><path d=\"m2 2 20 20\"/><path d=\"M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11\"/>","Ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","ChevronDown":"<path d=\"m6 9 6 6 6-6\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","Hotel":"<path d=\"M10 22v-6.57\"/><path d=\"M12 11h.01\"/><path d=\"M12 7h.01\"/><path d=\"M14 15.43V22\"/><path d=\"M15 16a5 5 0 0 0-6 0\"/><path d=\"M16 11h.01\"/><path d=\"M16 7h.01\"/><path d=\"M8 11h.01\"/><path d=\"M8 7h.01\"/><rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/>","Briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","LogOut":"<path class=\"duo\" d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4z\"/><path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","Moon":"<path class=\"duo\" d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401z\"/><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","Users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","ChevronLeft":"<path d=\"m15 18-6-6 6-6\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","PanelLeftClose":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","PanelLeftOpen":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>","Menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>"};</script>
+<style>
+:root{--bg:#F3F5FA;--panel:#fff;--line:#dde2ec;--text:#0F2347;--muted:#4A5B7D;--accent:#0F2347;--accent-t:#fff;--hl:#4F7BD1;--danger:#d1242f;--btn-bg:#e8ecf4;--btn-line:#c2cadb;--accent-soft:rgba(79,123,209,.14);--on-text:#2c55a8}
+*{box-sizing:border-box}body{margin:0;background:#e9edf5;color:var(--text);font:15px/1.4 Outfit,system-ui,sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}.muted{color:var(--muted)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+svg.i :is(rect,circle,ellipse,polygon,path[d$="z" i]){fill:currentColor;fill-opacity:.16}svg.i .duo{stroke:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(15,35,71,.06)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:14px 0}
+.ctl{display:flex;align-items:center;gap:8px}.ctl>b{font-size:13px;color:var(--muted);font-weight:600}
+.seg{display:inline-flex;gap:3px;background:var(--btn-bg);padding:3px;border-radius:9px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:6px 12px;font:inherit;font-weight:600;color:var(--text);cursor:pointer}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.vdesc p{margin:4px 0}.pro{color:#1a7f37}.con{color:#9a4a00}
+.cap{font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.cap small{text-transform:none;letter-spacing:0;font-weight:500}
+
+/* Rahmen */
+.frame{position:relative;overflow:hidden;background:var(--bg);border:1px solid #c9d1e1;border-radius:12px;box-shadow:0 10px 30px rgba(15,35,71,.14)}
+.frame.pc{height:640px}
+.frame.tab{width:820px;height:600px;border:12px solid #101a2e;border-radius:26px}
+.main{position:absolute;top:0;right:0;bottom:0;left:var(--push,64px);display:flex;flex-direction:column;transition:left .14s ease}
+.main header{height:54px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.main header h3{margin:0;font-size:18px;flex:1}
+.hbtn{border:0;background:none;color:var(--text);padding:6px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.hbtn:hover{background:var(--btn-bg)}
+.ph{padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ph div{height:110px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.ph div:first-child{grid-column:span 2;height:230px}.ph div:nth-child(2){height:230px}
+.chip{position:absolute;left:var(--chipx,90px);top:300px;background:#1b7c83;color:#fff;border-radius:7px;padding:4px 10px;font-size:13px;font-weight:600;z-index:1}
+
+/* Leiste */
+.side{position:absolute;top:0;left:0;bottom:0;width:var(--w,64px);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:10px 10px;z-index:5;overflow:hidden auto;scrollbar-width:thin}
+.side>*{flex-shrink:0}.side.anim{transition:width .14s ease}
+.side.over{box-shadow:6px 0 20px rgba(15,35,71,.16)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;padding:2px 3px 10px;white-space:nowrap;min-height:40px}
+.brand .lg{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
+.brand .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.tbtn{border:0;background:none;color:var(--muted);border-radius:8px;padding:6px;cursor:pointer;display:grid;place-items:center;flex:none}
+.tbtn:hover{background:var(--btn-bg);color:var(--text)}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);text-decoration:none;white-space:nowrap;min-height:36px;position:relative;cursor:pointer}
+.nav a:hover{background:var(--btn-bg);color:var(--text)}
+.nav a.active{background:var(--accent);color:var(--accent-t)}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.gh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7b89a6;padding:10px 10px 3px;white-space:nowrap}
+.gh:first-child{padding-top:0}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:6px}
+.kbd{font-size:11px;color:#7b89a6;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:auto}
+/* schmal */
+.side.narrow .lbl,.side.narrow .nm,.side.narrow .kbd{display:none}
+.side.narrow .nav a{justify-content:center;padding:8px 0}
+.side.narrow .gh{font-size:0;padding:0;height:1px;background:var(--line);margin:8px 6px}
+.side.narrow .gh:first-child{display:none}
+.side.narrow .badge{position:absolute;top:1px;right:1px;margin:0}
+.side.narrow .brand{flex-direction:column;gap:6px;padding:2px 0 8px}
+/* Variante B: Beschriftung unter dem Icon */
+.side.labeled .nav a{flex-direction:column;gap:2px;padding:6px 2px;font-size:10.5px;font-weight:600;min-height:48px;justify-content:center;text-align:center}
+.side.labeled .nav a svg{width:21px;height:21px}
+.side.labeled .lbl{display:block!important;white-space:normal;line-height:1.1}
+.side.labeled .badge{position:absolute;top:2px;right:8px;margin:0}
+.side.labeled .nav a.active{background:var(--accent-soft);color:var(--on-text)}
+/* Namensschild beim Überfahren (nur Maus) */
+.tip{position:absolute;z-index:20;background:#0F2347;color:#fff;font-size:13px;font-weight:600;padding:4px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;transform:translateY(-50%)}
+.tip::before{content:'';position:absolute;left:-4px;top:50%;margin-top:-4px;border:4px solid transparent;border-left:0;border-right-color:#0F2347}
+.scrim{position:absolute;inset:0;background:rgba(15,35,71,.28);z-index:4}
+.touchdot{position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(79,123,209,.35);border:2px solid rgba(79,123,209,.8);pointer-events:none;z-index:30;transform:translate(-50%,-50%);animation:tp .5s ease forwards}
+@keyframes tp{from{opacity:1;transform:translate(-50%,-50%) scale(.6)}to{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+.frame.tab{cursor:pointer}
+.legend{font-size:13px;margin-top:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{font-size:12px;color:var(--muted);text-transform:uppercase}
+</style></head><body><div class="wrap">
+<h1>Tilia · Menüleiste ein- und ausklappen</h1>
+<div class="muted">Prototyp, 20.12.2026. Du hast gesagt: am Tablet hakelig, beim Auf-/Zuklappen träge bzw. unruhig. Hier sind drei Varianten. Oben im PC-Rahmen mit der Maus ausprobieren, unten im Tablet-Rahmen „tippen“ (Klicks verhalten sich dort wie Finger: kein Überfahren).</div>
+
+<div class="panel controls">
+  <div class="ctl"><b>Variante</b><div class="seg" id="segV"></div></div>
+  <div class="ctl"><b>Vergleich</b><div class="seg" id="segNow"></div></div>
+</div>
+<div class="panel vdesc" id="vdesc"></div>
+
+<div class="cap">PC · Maus <small id="pcHint"></small></div>
+<div class="frame pc" id="pc"></div>
+<div class="cap">Tablet · Touch <small id="tabHint"></small></div>
+<div class="frame tab" id="tab"></div>
+
+<div class="panel" style="margin-top:22px">
+  <h2>Im Vergleich</h2>
+  <table class="tbl" id="cmp"></table>
+</div>
+</div>
+<script>
+const I=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]||''}</svg>`;
+const V={live:['Live-Plan','Live','Utensils'],zeit:['Zeitleiste','Zeitleiste','ChartGantt'],res:['Reservierungen','Reserv.','CalendarDays'],pass:['Pass','Pass','ConciergeBell'],hotel:['Hotelgäste','Hotel','BedDouble'],garage:['Garage','Garage','SquareParking'],massage:['Massage','Massage','HandHeart'],fahrrad:['Fahrrad','Rad','Bike'],morgenpost:['Morgenpost','Post','Newspaper'],menue:['Menü','Menü','ChefHat'],chef:['Chef','Chef','CookingPot'],bestell:['Bestellliste','Bestellen','ShoppingCart'],dienst:['Dienstplan','Dienste','CalendarClock'],faellig:['Fälligkeiten','Fällig','CalendarCheck'],berichte:['Berichte','Berichte','ChartColumn'],editor:['Raumplan-Editor','Editor','PencilRuler'],settings:['Einstellungen','Einstell.','Settings']};
+const G=[['Restaurant',['live','zeit','res','pass']],['Hotel',['hotel','garage','massage','fahrrad','morgenpost']],['Küche',['menue','chef','bestell']],['Büro',['dienst','faellig','berichte']]];
+const BOT=['editor','settings'];const BADGE={faellig:3,dienst:2};
+const S={v:'A',now:false,active:'live',pc:{open:true,hover:false,tip:null},tab:{open:false}};
+
+const DESC={
+A:`<h2>A · Knopf zum Ein-/Ausklappen (wie Clear)</h2>
+<p>Die Leiste ist entweder offen (220 px) oder schmal (64 px) – gewechselt wird nur per Knopf oben neben dem Logo oder mit <b>Strg+B</b>, der Zustand wird gemerkt. Kein Aufklappen beim Überfahren mehr; in der schmalen Leiste erscheint beim Überfahren sofort ein kleines Namensschild. In schmalen Fenstern (unter 1280 px, z. B. Tablet) startet sie schmal; dort legt sich die offene Leiste über den Inhalt und schließt nach der Auswahl.</p>
+<p class="pro">+ Ruhig: bewegt sich nur, wenn man es will · + Touch ohne Hakeln · + gleiches Muster wie Clear</p><p class="con">− Für die Namen in der schmalen Leiste einmal klicken oder Schild abwarten</p>`,
+B:`<h2>B · Schmale Leiste mit Beschriftung</h2>
+<p>Standard ist eine Leiste von 84 px mit Icon <i>und</i> kurzem Namen darunter (wie die Leiste unten am Handy). Sie klappt nie von selbst auf. Wer die breite Liste will, schaltet per Knopf oben (oder Strg+B) um, gemerkt wird das.</p>
+<p class="pro">+ Namen immer lesbar, auch am Tablet ohne Antippen · + nichts bewegt sich</p><p class="con">− 20 px breiter als heute · − bei Admin mit allen Modulen muss die Leiste auf kleinen Bildschirmen etwas scrollen · − Gruppen nur als Linien</p>`,
+C:`<h2>C · Heutiges Prinzip, aber ruhiger</h2>
+<p>Mit der Maus klappt die Leiste weiter beim Überfahren auf – aber erst, wenn die Maus kurz <i>verweilt</i> (0,3 s), und sie schließt ohne Nachlauf; keine Schatten-Animation. Der Fixieren-Knopf wandert nach oben neben das Logo. Am Tablet (Touch) gibt es kein Überfahren: oben ein Menü-Knopf ☰ öffnet die Leiste über dem Inhalt, Auswahl oder Tippen daneben schließt sie.</p>
+<p class="pro">+ Am PC am nächsten am Gewohnten · + Inhalt bleibt breit</p><p class="con">− Bewegt sich weiterhin beim Überfahren · − PC und Tablet verhalten sich unterschiedlich</p>`
+};
+const NOW=`<h2>Heute (zum Vergleich)</h2><p>Schmal 64 px, klappt beim Überfahren nach 0,12 s über dem Inhalt auf, 0,25 s Nachlauf beim Zuklappen, „Menü fixieren“ ganz unten. Am Tablet bleibt die Leiste nach dem Antippen offen liegen, bis man woanders hintippt.</p>`;
+
+function navHTML(mode){ // mode: 'wide' | 'narrow' | 'labeled'
+  const link=v=>`<a data-go="${v}" class="${S.active===v?'active':''}" data-tip="${V[v][0]}">${I(V[v][2])}<span class="lbl">${mode==='labeled'?V[v][1]:V[v][0]}</span>${BADGE[v]?`<span class="badge">${BADGE[v]}</span>`:''}</a>`;
+  let h='<div class="nav">';
+  for(const [l,vs] of G){ h+=(mode==='labeled'?`<div class="gh" style="font-size:0;padding:0;height:1px;background:var(--line);margin:6px 8px"></div>`:`<div class="gh">${l}</div>`)+vs.map(link).join(''); }
+  h+=`</div><div class="nav foot">${BOT.map(link).join('')}</div>`;
+  return h;
+}
+function brand(toggle, kbd){ return `<div class="brand"><span class="lg">JK</span><span class="nm">Hotel Sonnhof</span>${toggle||''}</div>`; }
+
+function render(){
+  document.getElementById('segV').innerHTML=[['A','A · Knopf (wie Clear)'],['B','B · Leiste mit Beschriftung'],['C','C · Überfahren, ruhiger']].map(([k,l])=>`<button data-v="${k}" class="${S.v===k&&!S.now?'on':''}">${l}</button>`).join('');
+  document.getElementById('segNow').innerHTML=`<button data-now="1" class="${S.now?'on':''}">Heute</button>`;
+  document.getElementById('vdesc').innerHTML=S.now?NOW:DESC[S.v];
+  renderPC(); renderTab(); renderCmp();
+}
+
+function frameHTML(sideCls, w, push, inner, extra=''){
+  return `<aside class="side ${sideCls}" style="--w:${w}px">${inner}</aside>${extra}<div class="main" style="--push:${push}px"><header><h3>${V[S.active][0]}</h3><span class="muted" style="font-size:13px">Anna ▾</span></header><div class="ph"><div></div><div></div><div></div><div></div><div></div></div></div><div class="chip" style="--chipx:${push+30}px">Zi. 104 · Pichler</div>`;
+}
+
+function renderPC(){
+  const el=document.getElementById('pc'), p=S.pc; let html='', hint='';
+  if(S.now){
+    const w=p.hover?220:64; html=frameHTML('anim'+(p.hover?' over':' narrow'),w,64,brand()+navHTML(p.hover?'wide':'narrow')+`<a class="tbtn" style="justify-content:flex-start;gap:10px;display:flex;padding:8px 10px">${I('Pin')}<span class="lbl">Menü fixieren</span></a>`);
+    hint='– Maus über die Leiste fahren';
+  } else if(S.v==='A'){
+    const w=p.open?220:64;
+    const tb=`<button class="tbtn" data-toggle="pc" title="${p.open?'Menü einklappen':'Menü ausklappen'} (Strg+B)">${I(p.open?'PanelLeftClose':'PanelLeftOpen')}</button>`;
+    html=frameHTML('anim'+(p.open?'':' narrow'),w,w,brand(tb)+navHTML(p.open?'wide':'narrow'));
+    hint='– Knopf oben neben dem Logo oder Strg+B; eingeklappt Namensschild beim Überfahren';
+  } else if(S.v==='B'){
+    const w=p.open?220:84;
+    const tb=`<button class="tbtn" data-toggle="pc" title="${p.open?'Schmale Leiste':'Breite Liste'} (Strg+B)">${I(p.open?'PanelLeftClose':'PanelLeftOpen')}</button>`;
+    html=frameHTML('anim'+(p.open?'':' narrow labeled'),w,w,brand(tb)+navHTML(p.open?'wide':'labeled'));
+    hint='– Namen stehen immer unter den Icons; Knopf oben schaltet auf die breite Liste';
+  } else {
+    const ex=p.open||p.hover, w=ex?220:64;
+    const tb=`<button class="tbtn" data-toggle="pc" title="${p.open?'Automatisch einklappen':'Menü fixieren'}">${I(p.open?'PinOff':'Pin')}</button>`;
+    html=frameHTML('anim'+(ex?'':' narrow')+(p.hover&&!p.open?' over':''),w,p.open?220:64,brand(tb)+navHTML(ex?'wide':'narrow'));
+    hint='– Maus kurz auf der Leiste ruhen lassen (0,3 s); Nadel oben fixiert';
+  }
+  el.innerHTML=html; document.getElementById('pcHint').textContent=hint;
+  if(p.tip){ const t=document.createElement('div'); t.className='tip'; t.style.left=p.tip.x+'px'; t.style.top=p.tip.y+'px'; t.textContent=p.tip.t; el.appendChild(t); }
+}
+
+function renderTab(){
+  const el=document.getElementById('tab'), t=S.tab; let html='', hint='';
+  if(S.now){
+    const w=t.open?220:64; html=frameHTML(t.open?'over':'narrow',w,64,brand()+navHTML(t.open?'wide':'narrow'));
+    hint='– Antippen eines Icons öffnet die Seite, die Leiste bleibt aber aufgeklappt über dem Inhalt liegen';
+  } else if(S.v==='A'){
+    const tb=`<button class="tbtn" data-toggle="tab">${I(t.open?'PanelLeftClose':'PanelLeftOpen')}</button>`;
+    html=frameHTML(t.open?'over':'narrow',t.open?220:64,64,brand(tb)+navHTML(t.open?'wide':'narrow'),t.open?'<div class="scrim" data-close="1"></div>':'');
+    hint='– Icon antippen = Seite öffnen, nichts klappt auf; Knopf oben zeigt die Liste mit Namen, Auswahl schließt sie';
+  } else if(S.v==='B'){
+    const tb=`<button class="tbtn" data-toggle="tab">${I(t.open?'PanelLeftClose':'PanelLeftOpen')}</button>`;
+    html=frameHTML(t.open?'over':'narrow labeled',t.open?220:84,84,brand(tb)+navHTML(t.open?'wide':'labeled'),t.open?'<div class="scrim" data-close="1"></div>':'');
+    hint='– Namen immer sichtbar, Antippen öffnet direkt die Seite';
+  } else {
+    const menuBtn=`<button class="tbtn" data-toggle="tab" title="Menü">${I('Menu')}</button>`;
+    html=frameHTML(t.open?'over':'narrow',t.open?220:64,64,brand(menuBtn)+navHTML(t.open?'wide':'narrow'),t.open?'<div class="scrim" data-close="1"></div>':'');
+    hint='– ☰ oben öffnet die Leiste über dem Inhalt; Auswahl oder Tippen daneben schließt sie';
+  }
+  el.innerHTML=html; document.getElementById('tabHint').textContent=hint;
+}
+
+function renderCmp(){
+  document.getElementById('cmp').innerHTML=`<tr><th></th><th>Heute</th><th>A · Knopf</th><th>B · Beschriftung</th><th>C · ruhiger</th></tr>
+  <tr><td><b>Auf-/Zuklappen am PC</b></td><td>beim Überfahren, mit Nachlauf</td><td>nur per Knopf / Strg+B</td><td>nur per Knopf / Strg+B</td><td>beim Verweilen (0,3 s), ohne Nachlauf</td></tr>
+  <tr><td><b>Namen sehen</b></td><td>aufklappen</td><td>Schild beim Überfahren oder offen lassen</td><td>immer</td><td>aufklappen</td></tr>
+  <tr><td><b>Tablet</b></td><td>bleibt offen liegen</td><td>Antippen öffnet Seite; Liste per Knopf</td><td>Antippen öffnet Seite</td><td>☰-Knopf öffnet Liste</td></tr>
+  <tr><td><b>Breite schmal</b></td><td>64 px</td><td>64 px</td><td>84 px</td><td>64 px</td></tr>
+  <tr><td><b>Gemerkt</b></td><td>fixiert ja/nein</td><td>offen/schmal</td><td>schmal/breit</td><td>fixiert ja/nein</td></tr>`;
+}
+
+// PC-Bedienung
+let hoverT=null, leaveT=null;
+const pc=document.getElementById('pc'), tab=document.getElementById('tab');
+pc.addEventListener('mouseover',e=>{
+  const inSide=!!e.target.closest('.side');
+  if(S.now){ clearTimeout(leaveT); if(inSide&&!S.pc.hover){ clearTimeout(hoverT); hoverT=setTimeout(()=>{S.pc.hover=true;renderPC();},120);} }
+  else if(S.v==='C'&&!S.pc.open){ clearTimeout(leaveT); if(inSide&&!S.pc.hover){ clearTimeout(hoverT); hoverT=setTimeout(()=>{S.pc.hover=true;renderPC();},300);} }
+  if(!inSide){ clearTimeout(hoverT); if(S.pc.hover){ const d=S.now?250:0; leaveT=setTimeout(()=>{S.pc.hover=false;renderPC();},d);} }
+  // Namensschild in der schmalen Leiste (A)
+  const a=e.target.closest('.side.narrow .nav a');
+  if(!S.now&&S.v==='A'&&!S.pc.open){ const nt=a?{t:a.dataset.tip,x:a.getBoundingClientRect().right-pc.getBoundingClientRect().left+8,y:a.getBoundingClientRect().top-pc.getBoundingClientRect().top+a.offsetHeight/2}:null;
+    if(JSON.stringify(nt)!==JSON.stringify(S.pc.tip)){S.pc.tip=nt;renderPC();} }
+});
+pc.addEventListener('mouseleave',()=>{ clearTimeout(hoverT); if(S.pc.hover){ leaveT=setTimeout(()=>{S.pc.hover=false;renderPC();},S.now?250:0);} if(S.pc.tip){S.pc.tip=null;renderPC();} });
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-v],[data-now],[data-go],[data-toggle],[data-close]');
+  const inTab=e.target.closest('#tab');
+  if(inTab){ const r=tab.getBoundingClientRect(); const d=document.createElement('div'); d.className='touchdot'; d.style.left=(e.clientX-r.left-12)+'px'; d.style.top=(e.clientY-r.top-12)+'px'; tab.appendChild(d); setTimeout(()=>d.remove(),500); }
+  if(!b){ if(inTab&&S.now&&S.tab.open&&!e.target.closest('.side')){S.tab.open=false;setTimeout(renderTab,120);} return; }
+  const d=b.dataset;
+  if(d.v){S.v=d.v;S.now=false;S.pc={open:d.v!=='C'&&d.v!=='B'?true:false,hover:false,tip:null};S.tab={open:false};}
+  if(d.now){S.now=true;S.pc={open:false,hover:false,tip:null};S.tab={open:false};}
+  if(d.go){ S.active=d.go; S.pc.tip=null;
+    if(inTab){ if(S.now) S.tab.open=true; else S.tab.open=false; } }
+  if(d.toggle==='pc'){S.pc.open=!S.pc.open;S.pc.hover=false;S.pc.tip=null;}
+  if(d.toggle==='tab'){S.tab.open=!S.tab.open;}
+  if(d.close){S.tab.open=false;}
+  if(inTab) setTimeout(render,120); else render();
+});
+document.addEventListener('keydown',e=>{ if(e.ctrlKey&&e.key.toLowerCase()==='b'&&!S.now&&S.v!=='C'){e.preventDefault();S.pc.open=!S.pc.open;S.pc.tip=null;render();} });
+render();
+</script>
+</body></html>

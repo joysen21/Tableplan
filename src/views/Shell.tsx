@@ -1,7 +1,7 @@
-/** Rahmen der angemeldeten App: am PC Seitenmenü links (ein-/ausklappbar, ab 6 Einträgen in Gruppen, Verwaltung unten), Kopfzeile mit Datum/Service, Status; Benutzermenü;
+/** Rahmen der angemeldeten App: am PC Seitenmenü links (per Knopf/Strg+B ein-/ausklappbar, ab 6 Einträgen in Gruppen, Verwaltung unten), Kopfzeile mit Datum/Service, Status; Benutzermenü;
  *  am Handy statt Seitenmenü die Navigationsleiste unten (Hauptansichten + „Mehr“); Dialoge */
-import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
-import { BedDouble, CalendarClock, CalendarDays, ChartColumn, ChartGantt, ChefHat, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, LogOut, Moon, PencilRuler, Pin, PinOff, Settings, ShoppingCart, ConciergeBell, CookingPot, SquareParking, HandHeart, Bike, CalendarCheck, Newspaper, Sun, Utensils, type LucideIcon } from '../ui/icons';
+import { useEffect, useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from 'react';
+import { BedDouble, CalendarClock, CalendarDays, ChartColumn, ChartGantt, ChefHat, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, LogOut, Moon, PanelLeftClose, PanelLeftOpen, PencilRuler, Settings, ShoppingCart, ConciergeBell, CookingPot, SquareParking, HandHeart, Bike, CalendarCheck, Newspaper, Sun, Utensils, type LucideIcon } from '../ui/icons';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { repo } from '../data';
 import type { ViewKey } from '../domain/constants';
@@ -19,15 +19,25 @@ import { Dialogs } from '../forms/Dialogs';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { dueAlertCount, dueDashboard } from '../domain/due';
 import { pendingFor } from '../domain/requests';
-import { groupViews, navGroups } from '../domain/nav';
+import { groupViews, loadNavChoice, navGroups, navState, NAV_WIDE_MIN, type NavChoice } from '../domain/nav';
 
 const VIEW_ICON: Record<ViewKey, LucideIcon> = {
   live: Utensils, zeit: ChartGantt, res: CalendarDays, hotel: BedDouble, menue: ChefHat, dienst: CalendarClock, pass: ConciergeBell, chef: CookingPot, garage: SquareParking, massage: HandHeart, fahrrad: Bike, faellig: CalendarCheck, morgenpost: Newspaper, bestell: ShoppingCart, berichte: ChartColumn, editor: PencilRuler, settings: Settings
 };
 /** So viele Ansichten passen in die Leiste unten (plus „Mehr“) */
 const BOTTOM_MAX = 4;
-const NAV_KEY = 'tischplan.nav.pinned';
-const loadPinned = () => { try { return localStorage.getItem(NAV_KEY) === '1'; } catch { return false; } };
+const NAV_KEY = 'tischplan.nav.collapsed';
+const readChoice = (): NavChoice => { try { return loadNavChoice(k => localStorage.getItem(k)); } catch { return null; } };
+/** Fensterbreite: breit (Menü neben dem Inhalt) oder schmal (Tablet, kleines PC-Fenster) */
+function useWide() {
+  const [wide, setWide] = useState(() => window.innerWidth >= NAV_WIDE_MIN);
+  useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${NAV_WIDE_MIN}px)`);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on); return () => mq.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
 
 function SyncIndicator() {
   const live = useApp(s => s.live), saving = useApp(s => s.saving);
@@ -102,8 +112,39 @@ export function Shell() {
   const more = views.slice(bottom.length ? BOTTOM_MAX : views.length);
   // Seitenmenü in Gruppen mit Überschriften (kurze Menüs bleiben eine einfache Liste)
   const groups = navGroups(views);
+  // Seitenmenü (PC/Tablet): offen oder schmal per Knopf bzw. Strg+B; in breiten Fenstern gemerkt, in schmalen über dem Inhalt
+  const wide = useWide();
+  const [choice, setChoice] = useState(readChoice);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const nav = navState(wide ? NAV_WIDE_MIN : 0, choice, overlayOpen);
+  const toggleNav = () => {
+    if (!wide) return setOverlayOpen(o => !o);
+    const next: NavChoice = nav.collapsed ? 'open' : 'collapsed';
+    try { localStorage.setItem(NAV_KEY, next === 'collapsed' ? '1' : '0'); } catch { /* egal */ }
+    setChoice(next);
+  };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b' && !e.defaultPrevented) { e.preventDefault(); toggleNav(); }
+      else if (e.key === 'Escape' && overlayOpen) setOverlayOpen(false);
+    };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  });
+  // schmale Leiste: Namensschild beim Überfahren mit der Maus oder per Tastatur (nicht beim Antippen)
+  const [tip, setTip] = useState<{ text: string; top: number; left: number } | null>(null);
+  const showTip = (text: string, el: HTMLElement) => { const r = el.getBoundingClientRect(); setTip({ text, top: r.top + r.height / 2, left: r.right + 8 }); };
+  const tipProps = (text: string) => nav.collapsed ? {
+    onPointerEnter: (e: PointerEvent<HTMLElement>) => { if (e.pointerType === 'mouse') showTip(text, e.currentTarget); },
+    onPointerLeave: () => setTip(null),
+    onFocus: (e: FocusEvent<HTMLElement>) => { if (e.currentTarget.matches(':focus-visible')) showTip(text, e.currentTarget); },
+    onBlur: () => setTip(null)
+  } : {};
+  useEffect(() => setTip(null), [loc.pathname, nav.collapsed]);
+  // Auswahl oder Wechsel auf breites Fenster schließt die aufgeklappte Liste über dem Inhalt
+  useEffect(() => setOverlayOpen(false), [loc.pathname, wide]);
   const navLink = (v: ViewKey) => { const I = VIEW_ICON[v]; return (
-    <NavLink key={v} to={PATHS[v]} aria-label={t(v)} className={({ isActive }) => (isActive ? 'active' : '')}><I aria-hidden="true" /><span className="lbl">{t(v)}</span>{badge(v)}</NavLink>); };
+    <NavLink key={v} to={PATHS[v]} aria-label={t(v)} className={({ isActive }) => (isActive ? 'active' : '')} {...tipProps(t(v))}><I aria-hidden="true" /><span className="lbl">{t(v)}</span>{badge(v)}</NavLink>); };
+  const toggleLabel = nav.collapsed ? 'Menü ausklappen' : 'Menü einklappen';
 
   // „Jetzt“-Modus: Uhrzeit alle 30 s nachführen
   useEffect(() => {
@@ -114,22 +155,23 @@ export function Shell() {
     return () => clearInterval(iv);
   }, []);
   useEffect(() => setMenu(null), [loc.pathname]);
-  // Seitenmenü (PC): automatisch (schmal, klappt beim Darüberfahren auf) oder fixiert offen; wird im Browser gemerkt
-  const [pinned, setPinned] = useState(loadPinned);
-  const toggleNav = () => setPinned(p => { try { localStorage.setItem(NAV_KEY, p ? '0' : '1'); } catch { /* egal */ } return !p; });
 
   return (
-    <div className={'shell' + (bottom.length ? ' has-bottomnav' : '') + (pinned ? ' nav-pinned' : ' nav-auto')}>
+    <div className={'shell' + (bottom.length ? ' has-bottomnav' : '') + (nav.collapsed ? ' nav-collapsed' : '') + (nav.overlay ? ' nav-overlay' : '')}>
       <aside className="sidenav">
+        <div className="side-head">
         <span className="brand" title={data.venue.name}><img className="logo-light" src={BRAND.icon} alt={BRAND.alt} /><img className="logo-dark" src={BRAND.iconNeg} alt={BRAND.alt} /><span className="venue lbl">{data.venue.name}</span></span>
+        <button className="side-toggle" onClick={toggleNav} aria-expanded={!nav.collapsed} aria-label={toggleLabel} title={toggleLabel + ' (Strg+B)'}>
+          {nav.collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</button>
+        </div>
         <nav className={'topnav' + (groups ? ' grouped' : '')} aria-label="Ansichten">{groups ? groups.map(g => (
           <div key={g.key} className={'nav-grp' + (g.bottom ? ' nav-grp-bottom' : '')} role="group" aria-label={t('gruppe.' + g.key)}>
             {!g.bottom && <div className="nav-grp-h" aria-hidden="true"><span className="lbl">{t('gruppe.' + g.key)}</span></div>}
             {g.views.map(navLink)}
           </div>)) : views.map(navLink)}</nav>
-        <button className="side-toggle" onClick={toggleNav} aria-pressed={pinned} aria-label={pinned ? 'Menü automatisch einklappen' : 'Menü fixieren'} title={pinned ? 'Menü automatisch einklappen' : 'Menü offen fixieren'}>
-          {pinned ? <PinOff /> : <Pin />}<span className="lbl">{pinned ? 'Automatisch einklappen' : 'Menü fixieren'}</span></button>
       </aside>
+      {nav.overlay && <div className="nav-scrim" onClick={() => setOverlayOpen(false)} />}
+      {tip && <div className="nav-tip" role="tooltip" style={{ top: tip.top, left: tip.left }}>{tip.text}</div>}
       <div className="shell-main">
       <header>
         {showCtx ? (

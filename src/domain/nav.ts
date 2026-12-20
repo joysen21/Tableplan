@@ -27,3 +27,22 @@ export function navGroups(views: ViewKey[]): NavGroup[] | null {
   const n = top.reduce((a, g) => a + g.views.length, 0);
   return n <= NAV_FLAT_MAX || top.length < 2 ? null : groups;
 }
+
+/** Ab dieser Fensterbreite steht das Seitenmenü neben dem Inhalt und die Wahl offen/schmal wird gemerkt (wie in Clear) */
+export const NAV_WIDE_MIN = 1280;
+export type NavChoice = 'open' | 'collapsed' | null;
+
+/** Zustand des Seitenmenüs: breite Fenster nach gemerkter Wahl (Standard offen); schmale Fenster (z. B. Tablet) schmal –
+ *  dort legt sich die aufgeklappte Liste über den Inhalt (overlay) und schließt nach der Auswahl */
+export function navState(width: number, choice: NavChoice, overlayOpen: boolean): { collapsed: boolean; overlay: boolean } {
+  if (width >= NAV_WIDE_MIN) return { collapsed: choice === 'collapsed', overlay: false };
+  return { collapsed: !overlayOpen, overlay: overlayOpen };
+}
+
+/** Gemerkte Wahl lesen; frühere Einstellung „Menü fixieren“ (tischplan.nav.pinned = 1) zählt als offen */
+export function loadNavChoice(get: (k: string) => string | null): NavChoice {
+  const v = get('tischplan.nav.collapsed');
+  if (v === '1') return 'collapsed';
+  if (v === '0') return 'open';
+  return get('tischplan.nav.pinned') === '1' ? 'open' : null;
+}

@@ -41,12 +41,9 @@ export async function goView(page: Page, name: string) {
   const link = page.getByRole('link', { name, exact: true });
   if (await link.isVisible()) {
     await link.click();
-    // Maus vom Seitenmenü wegbewegen und warten, bis es wieder schmal ist – sonst liegt es (aufgeklappt) über dem Inhalt
+    // Maus vom Seitenmenü wegbewegen (sonst bleibt in der schmalen Leiste das Namensschild stehen)
     const v = page.viewportSize()!;
-    await page.mouse.move(v.width / 2, v.height / 2);
-    const side = page.locator('.shell.nav-auto aside.sidenav');
-    if (await side.isVisible()) await expect.poll(async () => (await side.boundingBox())!.width).toBeLessThan(80);
-    return;
+    return page.mouse.move(v.width / 2, v.height / 2);
   }
   await page.getByRole('button', { name: 'Mehr' }).click();
   await page.getByRole('menuitem', { name, exact: true }).click();
