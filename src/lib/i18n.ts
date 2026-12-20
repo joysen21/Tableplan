@@ -4,6 +4,8 @@ const DE: Record<string, string> = {
   byline: 'von JK Smart Solutions',
   live: 'Live-Plan', zeit: 'Zeitleiste', res: 'Reservierungen', hotel: 'Hotelgäste', berichte: 'Berichte',
   editor: 'Raumplan-Editor', settings: 'Einstellungen', menue: 'Menü', dienst: 'Dienstplan', pass: 'Pass', chef: 'Chef', garage: 'Garage', massage: 'Massage', fahrrad: 'Fahrrad', faellig: 'Fälligkeiten', morgenpost: 'Morgenpost', bestell: 'Bestellliste',
+  // Gruppen im Seitenmenü
+  'gruppe.restaurant': 'Restaurant', 'gruppe.hotel': 'Hotel', 'gruppe.kueche': 'Küche', 'gruppe.buero': 'Büro', 'gruppe.verwaltung': 'Verwaltung',
   // Kurzformen für die Navigationsleiste am Handy
   'kurz.live': 'Live', 'kurz.zeit': 'Zeitleiste', 'kurz.res': 'Reserv.', 'kurz.hotel': 'Hotel', 'kurz.berichte': 'Berichte',
   'kurz.editor': 'Editor', 'kurz.settings': 'Einstellungen', 'kurz.menue': 'Menü', 'kurz.dienst': 'Dienste', 'kurz.pass': 'Pass', 'kurz.chef': 'Chef', 'kurz.garage': 'Garage', 'kurz.massage': 'Massage', 'kurz.fahrrad': 'Rad', 'kurz.faellig': 'Fällig', 'kurz.morgenpost': 'Post', 'kurz.bestell': 'Bestellen',

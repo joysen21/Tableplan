@@ -93,6 +93,10 @@ test('Leiste unten: Hauptansichten + „Mehr“ mit restlichen Ansichten, Hell/D
   await expect(page.getByRole('link', { name: 'Live-Plan', exact: true })).toHaveClass(/active/);
   await page.getByRole('button', { name: 'Mehr' }).click();
   for (const name of ['Berichte', 'Raumplan-Editor', 'Einstellungen', 'Dunkler Modus', 'Abmelden']) await expect(page.getByRole('menuitem', { name })).toBeVisible();
+  // übrige Ansichten nach Gruppen wie im Seitenmenü
+  await expect(page.getByRole('menu').getByRole('group', { name: 'Büro' }).getByRole('menuitem', { name: 'Berichte' })).toBeVisible();
+  await expect(page.getByRole('menu').getByRole('group', { name: 'Verwaltung' }).getByRole('menuitem')).toHaveText(['Raumplan-Editor', 'Einstellungen']);
+  await page.screenshot({ path: 'test-results/mobile-mehr-gruppen.png' });
   await page.getByRole('menuitem', { name: 'Einstellungen' }).click();
   await expect(page.getByRole('menu')).toHaveCount(0);
   await expect(page.locator('header .pagetitle')).toHaveText('Einstellungen');

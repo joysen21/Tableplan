@@ -142,6 +142,30 @@ test('Editor: Tisch verschieben wird gespeichert', async ({ page }) => {
   await page.screenshot({ path: 'test-results/editor.png' });
 });
 
+test('Seitenmenü in Gruppen: Überschriften, Verwaltung unten; kurze Menüs ohne Überschriften', async ({ page }) => {
+  await loginDemo(page);
+  const side = page.locator('aside.sidenav');
+  await side.hover();
+  await expect(side.locator('.nav-grp-h')).toHaveText(['Restaurant', 'Hotel', 'Küche', 'Büro']);
+  await expect(side.getByRole('group', { name: 'Restaurant' }).getByRole('link')).toHaveText(['Live-Plan', 'Zeitleiste', 'Reservierungen', 'Pass']);
+  await expect(side.getByRole('group', { name: 'Verwaltung' }).getByRole('link')).toHaveText(['Raumplan-Editor', 'Einstellungen']);
+  // Verwaltung steht unten, unter dem Büro
+  const y = async (name: string) => (await side.getByRole('link', { name, exact: true }).boundingBox())!.y;
+  expect(await y('Raumplan-Editor')).toBeGreaterThan(await y('Berichte'));
+  await page.screenshot({ path: 'test-results/seitenmenue-gruppen.png' });
+  // eingeklappt: Überschriften werden zu Trennlinien, Einträge bleiben erreichbar
+  await page.mouse.move(700, 400);
+  await expect.poll(async () => (await side.boundingBox())!.width).toBeLessThan(80);
+  await page.getByRole('link', { name: 'Hotelgäste' }).click();
+  await expect(page).toHaveURL(/hotel/);
+  // Küche: nur 5 Einträge → einfache Liste ohne Überschriften
+  await page.getByRole('button', { name: /Anna/ }).click();
+  await page.getByRole('menuitem', { name: 'Abmelden' }).click();
+  await page.getByRole('button', { name: /Karl/ }).click();
+  await expect(page.locator('.topnav a')).toHaveCount(5);
+  await expect(page.locator('.nav-grp-h')).toHaveCount(0);
+});
+
 test('Rollen: Küche sieht Berichte und Menü (+ Dienstplan als Küchenleitung), Service ändert nur Status', async ({ page }) => {
   await loginDemo(page, 'Karl (Küche)');
   await expect(page.locator('.topnav a')).toHaveText(['Berichte', 'Menü', 'Dienstplan', 'Chef', 'Bestellliste']);

@@ -1,4 +1,4 @@
-/** Rahmen der angemeldeten App: am PC Seitenmenü links (ein-/ausklappbar), Kopfzeile mit Datum/Service, Status; Benutzermenü;
+/** Rahmen der angemeldeten App: am PC Seitenmenü links (ein-/ausklappbar, ab 6 Einträgen in Gruppen, Verwaltung unten), Kopfzeile mit Datum/Service, Status; Benutzermenü;
  *  am Handy statt Seitenmenü die Navigationsleiste unten (Hauptansichten + „Mehr“); Dialoge */
 import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { BedDouble, CalendarClock, CalendarDays, ChartColumn, ChartGantt, ChefHat, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, LogOut, Moon, PencilRuler, Pin, PinOff, Settings, ShoppingCart, ConciergeBell, CookingPot, SquareParking, HandHeart, Bike, CalendarCheck, Newspaper, Sun, Utensils, type LucideIcon } from '../ui/icons';
@@ -19,6 +19,7 @@ import { Dialogs } from '../forms/Dialogs';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { dueAlertCount, dueDashboard } from '../domain/due';
 import { pendingFor } from '../domain/requests';
+import { groupViews, navGroups } from '../domain/nav';
 
 const VIEW_ICON: Record<ViewKey, LucideIcon> = {
   live: Utensils, zeit: ChartGantt, res: CalendarDays, hotel: BedDouble, menue: ChefHat, dienst: CalendarClock, pass: ConciergeBell, chef: CookingPot, garage: SquareParking, massage: HandHeart, fahrrad: Bike, faellig: CalendarCheck, morgenpost: Newspaper, bestell: ShoppingCart, berichte: ChartColumn, editor: PencilRuler, settings: Settings
@@ -39,7 +40,7 @@ function SyncIndicator() {
 /** Benutzermenü: am Desktop als Aufklappmenü oben rechts, am Handy als Blatt von unten („Mehr“) */
 type Anchor = { top: number; right: number };
 
-function UserMenu({ more, at, onClose, badge }: { more: ViewKey[]; at: Anchor; onClose: () => void; badge: (v: ViewKey) => JSX.Element | null }) {
+function UserMenu({ more, grouped, at, onClose, badge }: { more: ViewKey[]; grouped: boolean; at: Anchor; onClose: () => void; badge: (v: ViewKey) => JSX.Element | null }) {
   const user = useApp(s => s.user)!;
   const logout = useApp(s => s.logout);
   const toggleTheme = useThemeStore(s => s.toggle), theme = useThemeStore(s => s.theme);
@@ -47,13 +48,18 @@ function UserMenu({ more, at, onClose, badge }: { more: ViewKey[]; at: Anchor; o
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [onClose]);
+  const item = (v: ViewKey) => { const I = VIEW_ICON[v]; return <NavLink key={v} to={PATHS[v]} role="menuitem" className="menu-item" onClick={onClose}><I />{t(v)}{badge(v)}</NavLink>; };
   return (
     <>
       <div className="menu-bg" onClick={onClose} />
       <div className="menu" role="menu" aria-label="Menü" style={{ '--menu-top': at.top + 'px', '--menu-right': at.right + 'px' } as CSSProperties}>
         {more.length > 0 && (
-          <div className="menu-views">
-            {more.map(v => { const I = VIEW_ICON[v]; return <NavLink key={v} to={PATHS[v]} role="menuitem" className="menu-item" onClick={onClose}><I />{t(v)}{badge(v)}</NavLink>; })}
+          <div className={'menu-views' + (grouped ? ' grouped' : '')}>
+            {grouped ? groupViews(more).map(g => (
+              <div key={g.key} className="menu-grp" role="group" aria-label={t('gruppe.' + g.key)}>
+                <div className="menu-grp-h" aria-hidden="true">{t('gruppe.' + g.key)}</div>
+                <div className="menu-grp-items">{g.views.map(item)}</div>
+              </div>)) : more.map(item)}
           </div>
         )}
         <div className="menu-user"><b>{user.name}</b><small className="muted">{user.email} · {t(user.role)}</small></div>
@@ -94,6 +100,10 @@ export function Shell() {
   const dd = dueN ? dueDashboard(data.dueItems, today()) : null;
   const hideDue = () => { setDueHidden(true); try { localStorage.setItem(dueKey, today()); } catch { /* egal */ } };
   const more = views.slice(bottom.length ? BOTTOM_MAX : views.length);
+  // Seitenmenü in Gruppen mit Überschriften (kurze Menüs bleiben eine einfache Liste)
+  const groups = navGroups(views);
+  const navLink = (v: ViewKey) => { const I = VIEW_ICON[v]; return (
+    <NavLink key={v} to={PATHS[v]} aria-label={t(v)} className={({ isActive }) => (isActive ? 'active' : '')}><I aria-hidden="true" /><span className="lbl">{t(v)}</span>{badge(v)}</NavLink>); };
 
   // „Jetzt“-Modus: Uhrzeit alle 30 s nachführen
   useEffect(() => {
@@ -112,8 +122,11 @@ export function Shell() {
     <div className={'shell' + (bottom.length ? ' has-bottomnav' : '') + (pinned ? ' nav-pinned' : ' nav-auto')}>
       <aside className="sidenav">
         <span className="brand" title={data.venue.name}><img className="logo-light" src={BRAND.icon} alt={BRAND.alt} /><img className="logo-dark" src={BRAND.iconNeg} alt={BRAND.alt} /><span className="venue lbl">{data.venue.name}</span></span>
-        <nav className="topnav" aria-label="Ansichten">{views.map(v => { const I = VIEW_ICON[v]; return (
-          <NavLink key={v} to={PATHS[v]} aria-label={t(v)} className={({ isActive }) => (isActive ? 'active' : '')}><I aria-hidden="true" /><span className="lbl">{t(v)}</span>{badge(v)}</NavLink>); })}</nav>
+        <nav className={'topnav' + (groups ? ' grouped' : '')} aria-label="Ansichten">{groups ? groups.map(g => (
+          <div key={g.key} className={'nav-grp' + (g.bottom ? ' nav-grp-bottom' : '')} role="group" aria-label={t('gruppe.' + g.key)}>
+            {!g.bottom && <div className="nav-grp-h" aria-hidden="true"><span className="lbl">{t('gruppe.' + g.key)}</span></div>}
+            {g.views.map(navLink)}
+          </div>)) : views.map(navLink)}</nav>
         <button className="side-toggle" onClick={toggleNav} aria-pressed={pinned} aria-label={pinned ? 'Menü automatisch einklappen' : 'Menü fixieren'} title={pinned ? 'Menü automatisch einklappen' : 'Menü offen fixieren'}>
           {pinned ? <PinOff /> : <Pin />}<span className="lbl">{pinned ? 'Automatisch einklappen' : 'Menü fixieren'}</span></button>
       </aside>
@@ -146,7 +159,7 @@ export function Shell() {
           <button className={more.some(v => PATHS[v] === loc.pathname) ? 'active' : ''} aria-haspopup="menu" aria-expanded={menu !== null} onClick={toggleMenu}><Ellipsis /><span>Mehr</span>{more.includes('faellig') && badge('faellig')}</button>
         </nav>
       )}
-      {menu !== null && <UserMenu more={more} at={menu} onClose={() => setMenu(null)} badge={badge} />}
+      {menu !== null && <UserMenu more={more} grouped={!!groups} at={menu} onClose={() => setMenu(null)} badge={badge} />}
       <Dialogs />
     </div>
   );

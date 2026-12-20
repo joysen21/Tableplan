@@ -96,11 +96,19 @@ header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(
 :root[data-theme="dark"] .sidenav .brand .logo-dark{display:block}
 .topnav{display:flex;flex-direction:column;gap:2px;flex:1}
 .topnav a svg{width:20px;height:20px;flex:none}
+/* Gruppen im Seitenmenü: kleine Überschriften, Verwaltung unten; eingeklappt nur feine Trennlinien */
+.topnav.grouped{gap:0}
+.nav-grp{display:flex;flex-direction:column;gap:2px}
+.nav-grp-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);opacity:.8;padding:12px 10px 4px;white-space:nowrap;overflow:hidden}
+.nav-grp:first-child .nav-grp-h{padding-top:2px}
+.nav-grp-bottom{margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
 .side-toggle{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--muted);padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit;min-height:40px}
 .side-toggle:hover{background:var(--btn-bg);color:var(--text)}
 .side-toggle svg{width:20px;height:20px;flex:none}
 .nav-auto .sidenav:not(:hover):not(:has(:focus-visible)) .lbl{display:none}
 .nav-auto .sidenav:not(:hover):not(:has(:focus-visible)) :is(.topnav a,.side-toggle){justify-content:center;padding:9px 0}
+.nav-auto .sidenav:not(:hover):not(:has(:focus-visible)) .nav-grp-h{height:1px;padding:0;margin:10px 6px;background:var(--line)}
+.nav-auto .sidenav:not(:hover):not(:has(:focus-visible)) .nav-grp:first-child .nav-grp-h{display:none}
 header .pagetitle{flex:1;margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .sync{margin-left:auto}
 .ctx{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -393,6 +401,9 @@ table.list tr.clickable:hover td{background:var(--panel2)}
   .menu-bg{background:rgba(0,0,0,.4)}
   .menu{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:16px 16px 0 0;border-bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
   .menu-views{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .menu-views.grouped{display:block;max-height:58vh;overflow-y:auto}
+  .menu-grp-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 12px 2px}
+  .menu-grp-items{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 }
 
 /* ---------- Live-Plan: Umschalter Plan/Liste, ＋-Button, Griff ---------- */
