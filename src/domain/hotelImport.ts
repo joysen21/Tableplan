@@ -138,7 +138,7 @@ export interface ImportPlan { create: Stay[]; update: ImportUpdate[]; remove: Im
 
 /**
  * Abgleich Datei ↔ Bestand. Aus der Datei kommen nur Zimmer, Name, Anreise/Abreise, Personen und (falls vorhanden) Verpflegung –
- * feste Tische, Essenszeiten, Allergien, Notizen und VIP aus dem Tischplan bleiben unverändert.
+ * feste Tische, Essenszeiten, Allergien, Notizen und VIP aus Tilia bleiben unverändert.
  * Von Hand angelegte Aufenthalte (ohne Kennung) werden nur übernommen, wenn Zimmer und Anreise übereinstimmen, und nie entfernt.
  */
 export function planImport(stays: Stay[], parsed: Pick<ParsedImport, 'format' | 'stays'>, opts: { today: string; newId: () => string; defaultBoard: Board }): ImportPlan {
@@ -155,7 +155,7 @@ export function planImport(stays: Stay[], parsed: Pick<ParsedImport, 'format' | 
     }
     used.add(ex.id);
     const next: Stay = { ...ex, roomNo: inc.roomNo, name: inc.name, arrival: inc.arrival, departure: inc.departure, externalId: inc.externalId ?? ex.externalId };
-    // Personenzahl: Aufteilung Erwachsene/Kinder aus dem Tischplan behalten, solange die Summe stimmt
+    // Personenzahl: Aufteilung Erwachsene/Kinder aus Tilia behalten, solange die Summe stimmt
     if (ex.adults + ex.children !== inc.adults + inc.children) { next.adults = inc.adults; next.children = inc.children; }
     if (inc.board) next.board = inc.board;
     if (inc.allergies !== undefined && inc.allergies !== ex.allergies) {

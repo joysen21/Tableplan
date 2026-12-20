@@ -130,7 +130,7 @@ export const useApp = create<AppState>((set, get) => {
       const data = await repo.loadVenue(m.venueId, m.venueName, HISTORY_DAYS);
       // Dienstplan-App braucht keine Services/Räume → keine Einrichtungsmaske
       set({ data, phase: data.services.length || EDITION === 'dienstplan' ? 'ready' : 'empty' });
-      // in der Dienstplan-App angelegte Betriebe zeigen das Modul auch in Tischplan
+      // in der Dienstplan-App angelegte Betriebe zeigen das Modul auch in Tilia
       if (EDITION === 'dienstplan' && m.role === 'admin' && !data.venue.modules.includes('dienstplan')) {
         const modules = [...data.venue.modules, 'dienstplan' as const];
         repo.setModules(m.venueId, modules).then(() => set(s => (s.data ? { data: { ...s.data, venue: { ...s.data.venue, modules } } } : {}))).catch(() => { /* Migration fehlt – egal */ });

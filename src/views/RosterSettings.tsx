@@ -29,7 +29,7 @@ export function ModulesPanel() {
   return null;
 }
 
-/** Modul Dienstplan (Tischplan): ein/aus, Bereiche & Leitungen, Prüfregeln */
+/** Modul Dienstplan (Tilia): ein/aus, Bereiche & Leitungen, Prüfregeln */
 export function DienstplanModule() {
   const d = useData();
   const setModules = useApp(s => s.setModules);

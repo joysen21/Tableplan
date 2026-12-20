@@ -130,7 +130,7 @@ export function SettingsView() {
     if (await confirmDialog(text + '?', ['Alle aktuellen Daten dieses Betriebs werden ersetzt. Das lässt sich nicht rückgängig machen.'], 'Ersetzen', true))
       if (await store.replaceAll(data, text)) toast('Erledigt');
   };
-  // Dienstplan-App: keine Services; Daten ersetzen hieße auch Tischplan-Daten der gemeinsamen DB überschreiben
+  // Dienstplan-App: keine Services; Daten ersetzen hieße auch Tilia-Daten der gemeinsamen DB überschreiben
   const roster = EDITION === 'dienstplan';
   // Ein-/Ausklappen aller Gruppen (PC)
   const [cmd, setCmd] = useState<FoldCmd | null>(null);
@@ -167,7 +167,7 @@ export function SettingsView() {
               const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
               try {
                 const j = JSON.parse(await f.text());
-                if (j.format !== 'tischplan' || !j.data?.tables) throw new Error('Keine gültige Tischplan-Sicherung');
+                if (j.format !== 'tischplan' || !j.data?.tables) throw new Error(`Keine gültige ${APP_NAME}-Sicherung`);
                 await replace(remapIds({ ...j.data, venue: d.venue }, newId), 'Sicherung einspielen');
               } catch (err: any) { toast(err.message, 'err'); }
             }} /></label>

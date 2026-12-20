@@ -190,7 +190,7 @@ export function StayImport() {
         <b>ASA-Zimmerliste</b>: wird erkannt und je Reservierung + Zimmer zu einem Aufenthalt zusammengefasst. Die Datei gilt als kompletter Gästestand –
         wer fehlt, gilt als abgereist bzw. storniert. Geburtsdatum, Land und Meldedaten werden nicht gespeichert.<br />
         <b>Einfaches Format</b>: <code>Zimmer;Name;Personen;;Anreise;Abreise;Verpflegung;Allergien;Notiz</code> (4. Spalte leer; steht dort eine Zahl, wird sie dazugezählt)<br />
-        Feste Tische, Essenszeiten, Allergien und Notizen aus dem Tischplan bleiben erhalten.</p>
+        Feste Tische, Essenszeiten, Allergien und Notizen, die in Tilia eingetragen sind, bleiben erhalten.</p>
       <input type="file" accept=".csv,.txt,text/csv,text/plain" aria-label="CSV-Datei" onChange={e => { const f = e.target.files?.[0]; if (f) { setResult(''); readTextFile(f).then(setText); } }} />
       <textarea style={{ minHeight: 80, marginTop: 8 }} value={text} placeholder="…oder hier einfügen" onChange={e => { setResult(''); setText(e.target.value); }} />
       {parsed && plan && <>

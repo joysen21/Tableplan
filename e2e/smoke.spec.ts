@@ -12,6 +12,14 @@ const errors: string[] = [];
 test.beforeEach(({ page }) => { page.on('pageerror', e => errors.push(e.message)); });
 test.afterEach(() => { expect(errors, errors.join('\n')).toEqual([]); errors.length = 0; });
 
+test('App heißt „Tilia“ (Seitentitel und Anmeldung)', async ({ page }) => {
+  await page.goto('/?demo');
+  await expect(page).toHaveTitle('Tilia');
+  await expect(page.getByRole('heading', { name: 'Tilia – Demo-Modus' })).toBeVisible();
+  // schon vor dem Laden des Skripts (index.html), z. B. Name beim Ablegen auf dem Home-Bildschirm
+  expect(await (await page.request.get('/')).text()).toContain('<title>Tilia</title>');
+});
+
 test('Admin: alle Ansichten laden', async ({ page }) => {
   await loginDemo(page);
   for (const name of ['Live-Plan', 'Zeitleiste', 'Reservierungen', 'Hotelgäste', 'Menü', 'Berichte', 'Raumplan-Editor', 'Einstellungen']) {

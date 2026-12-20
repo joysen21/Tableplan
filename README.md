@@ -1,4 +1,4 @@
-# Tischplan – Tischplanung für Hotels & Restaurants
+# Tilia – Tischplanung für Hotels & Restaurants
 
 Web-App für Empfang, Service und Küche: Raumplan, Reservierungen, Live-Tischplan, Zeitleiste, Hotelgäste mit festem Tisch und druckbare Berichte.
 
@@ -71,7 +71,7 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_...
    - **Allow new users to sign up** ausschalten.
    - *Email* aktiviert lassen.
 3. **Adressen** (*Authentication → URL Configuration*):
-   - **Site URL** = Adresse der App, z. B. `https://tischplan.vercel.app`
+   - **Site URL** = Adresse der App, z. B. `https://tableplan.joke-solutions.eu`
    - Unter **Redirect URLs** dieselbe Adresse sowie `http://localhost:5173/**` für die Entwicklung eintragen.
 4. **Ersten Benutzer anlegen:** *Authentication → Users → Add user*. Entweder mit Passwort und „Auto Confirm User“ anlegen, oder per „Invite user“ einladen; dann setzt er das Passwort über den Link selbst.
 5. **Erste Anmeldung in der App:**

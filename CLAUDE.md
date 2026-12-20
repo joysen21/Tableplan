@@ -1,7 +1,7 @@
 # CLAUDE.md – Projektwissen für Claude Code
 
 ## Projekt
-Tischplan: Web-App zur Tischplanung für Hotels & Restaurants (Raumplan, Reservierungen, Live-Plan, Zeitleiste, Hotelgäste, Berichte).
+Tilia (bis Dez. 2026 „Tischplan“): Web-App zur Tischplanung für Hotels & Restaurants (Raumplan, Reservierungen, Live-Plan, Zeitleiste, Hotelgäste, Berichte).
 React 18 + TypeScript (Vite), Zustand-Stores (zustand), Supabase (PostgreSQL, Auth, Realtime, Storage). Deployment: Vercel (Push auf `main` = live).
 Oberfläche und Texte auf **Deutsch**. Arbeitssprache mit dem Nutzer: Deutsch.
 

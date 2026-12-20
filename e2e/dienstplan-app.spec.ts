@@ -6,9 +6,10 @@ const errors: string[] = [];
 test.beforeEach(({ page }) => { page.on('pageerror', e => errors.push(e.message)); });
 test.afterEach(() => { expect(errors, errors.join('\n')).toEqual([]); errors.length = 0; });
 
-test('Admin: nur Dienstplan und Einstellungen, ohne Tischplan-Funktionen', async ({ page }) => {
+test('Admin: nur Dienstplan und Einstellungen, ohne Tilia-Funktionen', async ({ page }) => {
   await page.goto('/?demo');
   await expect(page).toHaveTitle('Dienstplan');
+  expect(await (await page.request.get('/')).text()).toContain('<title>Dienstplan</title>');
   await expect(page.getByRole('heading', { name: 'Dienstplan – Demo-Modus' })).toBeVisible();
   await loginDemo(page);
   await expect(page).toHaveURL(/\/dienstplan$/);
@@ -25,7 +26,7 @@ test('Admin: nur Dienstplan und Einstellungen, ohne Tischplan-Funktionen', async
   await expect(page.getByRole('button', { name: /Sicherung exportieren/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/dienstplan-app-einstellungen.png', fullPage: true });
 
-  // Tischplan-Adressen leiten auf den Dienstplan um
+  // Tilia-Adressen leiten auf den Dienstplan um
   await page.goto('/live');
   await expect(page).toHaveURL(/\/dienstplan$/);
 });

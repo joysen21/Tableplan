@@ -1,6 +1,6 @@
 # Dienstplan-Modul – Plan
 
-Zuschaltbares Modul in Tischplan (Einstellungen → Module) für Gastro- und Hotelbetriebe in Südtirol/Italien.
+Zuschaltbares Modul in Tilia (Einstellungen → Module) für Gastro- und Hotelbetriebe in Südtirol/Italien.
 Mitarbeitende bekommen keinen Login, sondern nur Lesezugang (Link, Kalender-Abo, PDF). Keine Zeiterfassung, keine Lohndaten.
 
 ## Eigenständige App
@@ -22,7 +22,7 @@ Neue Funktionen landen automatisch in beiden Apps.
    Doppelbelegung in der DB gesperrt (Trigger `shifts_no_overlap`)
 3. ✅ **Abwesenheiten** (Urlaub, krank, frei, sonstige), Urlaubskonto (ohne Sonntage/Feiertage), Feiertage Italien + Pfingstmontag Südtirol
 4. ✅ **Veröffentlichen** pro Bereich und Woche (mit Anzeige späterer Änderungen), Lesezugang über geheimen Link `/p/<token>` (DE/IT), Drucken
-5. ✅ **Tischplan-Bezug**: erwartete Gäste je Tag (Spitzen-Service) und Besetzungsvorschlag je Bereich (Schlüssel + Mindestbesetzung), „Heute im Dienst“ im Live-Plan
+5. ✅ **Tilia-Bezug**: erwartete Gäste je Tag (Spitzen-Service) und Besetzungsvorschlag je Bereich (Schlüssel + Mindestbesetzung), „Heute im Dienst“ im Live-Plan
 6. ✅ **Kalender-Abo** (`api/ical/[token].js`, Vercel-Funktion), **Stundenexport** (CSV je Monat)
    – Migration `20261014000000_dienstplan_planung.sql` (Etappen 2–6)
 
