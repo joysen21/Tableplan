@@ -282,6 +282,9 @@ table.list tr.clickable:hover td{background:var(--panel2)}
 .login-logo.neg{display:none}
 :root[data-theme="dark"] .login-logo{display:none}
 :root[data-theme="dark"] .login-logo.neg{display:block}
+/* eigenes Tilia-Logo: Zeichen + Schriftzug, darunter die Firmenzeile */
+.login-logo.own{height:56px;margin-bottom:6px}
+.login-by{margin:0 0 16px;text-align:center;font-size:13px;font-weight:500;color:var(--muted)}
 .userbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .userbtns .btn{min-height:64px;flex-direction:column;justify-content:center}
 

@@ -5,6 +5,7 @@ import { BedDouble, CalendarClock, CalendarDays, ChartColumn, ChartGantt, ChefHa
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { repo } from '../data';
 import type { ViewKey } from '../domain/constants';
+import { BRAND } from '../lib/edition';
 import { t } from '../lib/i18n';
 import { PATHS } from '../lib/paths';
 import { addDays, nowMin, today, toMin } from '../lib/time';
@@ -110,7 +111,7 @@ export function Shell() {
   return (
     <div className={'shell' + (bottom.length ? ' has-bottomnav' : '') + (pinned ? ' nav-pinned' : ' nav-auto')}>
       <aside className="sidenav">
-        <span className="brand" title={data.venue.name}><img className="logo-light" src="/joke-icon.svg" alt="JoKe" /><img className="logo-dark" src="/joke-icon-weiss.svg" alt="JoKe" /><span className="venue lbl">{data.venue.name}</span></span>
+        <span className="brand" title={data.venue.name}><img className="logo-light" src={BRAND.icon} alt={BRAND.alt} /><img className="logo-dark" src={BRAND.iconNeg} alt={BRAND.alt} /><span className="venue lbl">{data.venue.name}</span></span>
         <nav className="topnav" aria-label="Ansichten">{views.map(v => { const I = VIEW_ICON[v]; return (
           <NavLink key={v} to={PATHS[v]} aria-label={t(v)} className={({ isActive }) => (isActive ? 'active' : '')}><I aria-hidden="true" /><span className="lbl">{t(v)}</span>{badge(v)}</NavLink>); })}</nav>
         <button className="side-toggle" onClick={toggleNav} aria-pressed={pinned} aria-label={pinned ? 'Menü automatisch einklappen' : 'Menü fixieren'} title={pinned ? 'Menü automatisch einklappen' : 'Menü offen fixieren'}>
