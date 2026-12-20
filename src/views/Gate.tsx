@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { repo } from '../data';
 import { DEMO_USERS } from '../data/demoRepo';
-import { APP_NAME, EDITION } from '../lib/edition';
+import { APP_NAME, BRAND, EDITION } from '../lib/edition';
 import { t } from '../lib/i18n';
 import { useApp } from '../store/app';
 import { toast } from '../ui/notify';
@@ -11,8 +11,9 @@ import { isCodeEmail } from '../domain/logins';
 function Box({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="login">
-      <img className="login-logo" src="/joke-logo-horizontal.svg" alt="JoKe Smart Solutions" />
-      <img className="login-logo neg" src="/joke-logo-horizontal-negativ.svg" alt="JoKe Smart Solutions" />
+      <img className={'login-logo' + (BRAND.own ? ' own' : '')} src={BRAND.logo} alt={BRAND.alt} />
+      <img className={'login-logo neg' + (BRAND.own ? ' own' : '')} src={BRAND.logoNeg} alt={BRAND.alt} />
+      {BRAND.own && <p className="login-by">{t('byline')}</p>}
       <div className="panel"><h3>{title}</h3><div className="body">{children}</div></div>
     </div>
   );

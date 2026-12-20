@@ -1,5 +1,7 @@
 /** Oberflächentexte – zentral abgelegt, vorbereitet für IT/EN */
 const DE: Record<string, string> = {
+  // Unterzeile unter dem Tilia-Logo (Anmeldung)
+  byline: 'von JK Smart Solutions',
   live: 'Live-Plan', zeit: 'Zeitleiste', res: 'Reservierungen', hotel: 'Hotelgäste', berichte: 'Berichte',
   editor: 'Raumplan-Editor', settings: 'Einstellungen', menue: 'Menü', dienst: 'Dienstplan', pass: 'Pass', chef: 'Chef', garage: 'Garage', massage: 'Massage', fahrrad: 'Fahrrad', faellig: 'Fälligkeiten', morgenpost: 'Morgenpost', bestell: 'Bestellliste',
   // Kurzformen für die Navigationsleiste am Handy
