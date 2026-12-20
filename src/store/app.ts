@@ -22,7 +22,7 @@ interface AppState {
   user: SessionUser | null; data: VenueData | null; live: LiveState; saving: number;
   init(): Promise<void>;
   login(email: string, password: string): Promise<void>;
-  /** Anmeldung mit Firma (aus dem Firmenkürzel) + Benutzercode */
+  /** Anmeldung mit Firma (Kürzel) + Benutzername */
   loginCode(venueId: string, code: string, password: string): Promise<void>;
   logout(): Promise<void>;
   setPassword(pw: string): Promise<void>;
@@ -172,7 +172,7 @@ export const useApp = create<AppState>((set, get) => {
     },
     async loginCode(venueId, code, password) {
       try { await repo.signIn(loginEmail(code, venueId), password); await afterLogin(); }
-      catch (e) { toast(/invalid login|credentials|unbekannt/i.test(errorMessage(e)) ? 'Anmeldung fehlgeschlagen: Benutzercode oder Passwort falsch' : 'Anmeldung fehlgeschlagen: ' + errorMessage(e), 'err'); }
+      catch (e) { toast(/invalid login|credentials|unbekannt/i.test(errorMessage(e)) ? 'Anmeldung fehlgeschlagen: Benutzername oder Passwort falsch' : 'Anmeldung fehlgeschlagen: ' + errorMessage(e), 'err'); }
     },
     async logout() { unsubscribe?.(); unsubscribe = null; await repo.signOut(); set({ phase: 'login', user: null, data: null }); },
     async setPassword(pw) {

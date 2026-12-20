@@ -102,8 +102,8 @@ export interface Repo {
   addMember(venueId: string, email: string, role: Role, name: string): Promise<void>;
   updateMember(venueId: string, userId: string, patch: Partial<Pick<Member, 'role' | 'name'>>): Promise<void>;
   removeMember(venueId: string, userId: string): Promise<void>;
-  // Benutzer mit Benutzercode (Anlegen/Passwort/Löschen über die Edge Function „benutzer“)
-  /** Anmeldemaske: Firmenkürzel → Betrieb */
+  // Benutzer mit Benutzername ohne E-Mail (Anlegen/Passwort/Löschen über die Edge Function „benutzer“)
+  /** Anmeldemaske: Firma (Kürzel) → Betrieb */
   venueByLoginCode(code: string): Promise<{ id: string; name: string } | null>;
   setVenueLoginCode(venueId: string, code: string | null): Promise<void>;
   createCodeUser(venueId: string, u: { code: string; name: string; role: Role; password: string }): Promise<void>;

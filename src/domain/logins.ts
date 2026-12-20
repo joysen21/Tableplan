@@ -1,8 +1,8 @@
-/** Benutzer mit Benutzercode: Firmenkürzel, Code-Vorschlag, Passwort-Generator, interne Anmelde-Adresse */
+/** Benutzer ohne E-Mail (Oberfläche: „Benutzername“, intern login_code): Firma (Kürzel), Vorschlag, Passwort-Generator, interne Anmelde-Adresse */
 
-/** Firmenkürzel: 3–32 Zeichen a–z, 0–9, Bindestrich (nicht am Rand) */
+/** Firma (Kürzel): 3–32 Zeichen a–z, 0–9, Bindestrich (nicht am Rand) */
 export const FIRM_RE = /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/;
-/** Benutzercode: 3–32 Zeichen a–z, 0–9, Punkt, Binde- und Unterstrich (nicht am Rand) */
+/** Benutzername: 3–32 Zeichen a–z, 0–9, Punkt, Binde- und Unterstrich (nicht am Rand) */
 export const CODE_RE = /^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$/;
 export const PW_MIN = 8;
 
@@ -14,7 +14,14 @@ export function firmSlug(name: string) {
   return fold(name).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '');
 }
 
-/** Vorschlag Benutzercode: „Max Kofler“ → „max.k“, bei Kollision „max.ko“, dann „max.k2“ … */
+/** Firma automatisch vergeben (beim ersten Anlegen): „hotel-sonnenhof“, bei Doppelung „hotel-sonnenhof-2“ … */
+export function firmCandidates(name: string, count = 9) {
+  let base = firmSlug(name).slice(0, 29).replace(/-+$/, '');
+  if (base.length < 3) base = base ? `${base}-betrieb` : 'betrieb';
+  return [base, ...Array.from({ length: count - 1 }, (_, i) => `${base}-${i + 2}`)];
+}
+
+/** Vorschlag Benutzername: „Max Kofler“ → „max.k“, bei Kollision „max.ko“, dann „max.k2“ … */
 export function suggestCode(name: string, taken: string[]) {
   const parts = fold(name).replace(/[^a-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return '';
@@ -27,12 +34,12 @@ export function suggestCode(name: string, taken: string[]) {
 }
 
 export function codeError(code: string): string | null {
-  if (!code) return 'Benutzercode fehlt';
-  if (!CODE_RE.test(code)) return 'Benutzercode: 3–32 Zeichen, nur a–z, 0–9, Punkt, Binde- und Unterstrich';
+  if (!code) return 'Benutzername fehlt';
+  if (!CODE_RE.test(code)) return 'Benutzername: 3–32 Zeichen, nur a–z, 0–9, Punkt, Binde- und Unterstrich';
   return null;
 }
 export function firmError(code: string): string | null {
-  if (!FIRM_RE.test(code)) return 'Firmenkürzel: 3–32 Zeichen, nur a–z, 0–9 und Bindestrich';
+  if (!FIRM_RE.test(code)) return 'Firma: 3–32 Zeichen, nur a–z, 0–9 und Bindestrich';
   return null;
 }
 export function passwordError(pw: string): string | null {
@@ -41,7 +48,7 @@ export function passwordError(pw: string): string | null {
   return null;
 }
 
-/** Interne Anmelde-Adresse eines Code-Benutzers (wird nie angeschrieben) */
+/** Interne Anmelde-Adresse eines Benutzers ohne E-Mail (wird nie angeschrieben) */
 export const loginEmail = (code: string, venueId: string) => `${code.trim().toLowerCase()}@${venueId}.nutzer.joke-solutions.eu`;
 export const isCodeEmail = (email: string) => /@[0-9a-f-]{36}\.nutzer\.joke-solutions\.eu$/i.test(email);
 

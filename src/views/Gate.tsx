@@ -34,7 +34,7 @@ export function NoAccess() {
   );
 }
 
-/** gemerkte Firma für die Anmeldung mit Benutzercode */
+/** gemerkte Firma für die Anmeldung mit Benutzername */
 type Firm = { id: string; name: string; code: string };
 const FIRM_KEY = 'tischplan.firma';
 function loadFirm(): Firm | null { try { const j = JSON.parse(localStorage.getItem(FIRM_KEY) ?? 'null'); return j?.id ? j : null; } catch { return null; } }
@@ -42,7 +42,7 @@ function saveFirm(f: Firm | null) { try { if (f) localStorage.setItem(FIRM_KEY, 
 /** Anmeldelink /login/<firmenkürzel> */
 const LINK_FIRM = /^\/login\/([a-z0-9-]{3,32})\/?$/i.exec(location.pathname)?.[1]?.toLowerCase() ?? null;
 
-/** Anmeldung mit Firma + Benutzercode + Passwort */
+/** Anmeldung mit Firma + Benutzername + Passwort */
 function CodeLogin({ onEmail }: { onEmail?: () => void }) {
   const s = useApp();
   const [firm, setFirm] = useState<Firm | null>(loadFirm);
@@ -62,18 +62,18 @@ function CodeLogin({ onEmail }: { onEmail?: () => void }) {
       if (!f) {
         const c = firmCode.trim().toLowerCase();
         const v = await repo.venueByLoginCode(c);
-        if (!v) { toast(`Firma „${c}“ nicht gefunden – Kürzel steht auf dem Zugangszettel`, 'err'); return; }
+        if (!v) { toast(`Firma „${c}“ nicht gefunden – sie steht auf dem Zugangszettel`, 'err'); return; }
         f = { ...v, code: c }; saveFirm(f); setFirm(f);
       }
       await s.loginCode(f.id, code.trim().toLowerCase(), pw);
     } catch (err: any) { toast(err.message, 'err'); } finally { setBusy(false); }
   };
   return (
-    <form onSubmit={submit} aria-label="Anmeldung mit Benutzercode">
+    <form onSubmit={submit} aria-label="Anmeldung mit Benutzername">
       {firm
         ? <p className="firm-line" style={{ marginTop: 0 }}>Firma: <b>{firm.name}</b> <button type="button" className="link" onClick={() => { saveFirm(null); setFirm(null); setFirmCode(''); }}>Firma ändern</button></p>
-        : <label>Firma (Kürzel)<input autoComplete="organization" required value={firmCode} placeholder="z. B. sonnenhof" onChange={e => setFirmCode(e.target.value)} /></label>}
-      <label className={firm ? '' : 'mt8'}>Benutzercode<input autoComplete="username" autoCapitalize="none" spellCheck={false} required value={code} onChange={e => setCode(e.target.value)} /></label>
+        : <label>Firma<input autoComplete="organization" required value={firmCode} placeholder="z. B. sonnenhof" onChange={e => setFirmCode(e.target.value)} /></label>}
+      <label className={firm ? '' : 'mt8'}>Benutzername<input autoComplete="username" autoCapitalize="none" spellCheck={false} required value={code} onChange={e => setCode(e.target.value)} /></label>
       <label className="mt8">Passwort<input type="password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)} /></label>
       <button className="btn primary mt12" style={{ width: '100%', justifyContent: 'center' }} disabled={busy}>Anmelden</button>
       <p className="muted" style={{ margin: '12px 0 0', fontSize: 13 }}>Passwort vergessen? Bitte beim Admin melden.
@@ -101,7 +101,7 @@ export function Gate() {
         <div className="userbtns">{DEMO_USERS.map(u => (
           <button key={u.email} className="btn" disabled={busy} onClick={() => run(() => s.login(u.email, 'demo'))}><b>{u.name}</b><small className="muted">{t(u.role)}</small></button>
         ))}</div>
-        <details className="mt12" open={byCode}><summary className="muted">Mit Benutzercode anmelden</summary><div className="mt8"><CodeLogin /></div></details>
+        <details className="mt12" open={byCode}><summary className="muted">Mit Benutzername anmelden</summary><div className="mt8"><CodeLogin /></div></details>
       </Box>
     );
     if (byCode) return <Box title={`${APP_NAME} – Anmeldung`}><CodeLogin onEmail={() => setByCode(false)} /></Box>;
@@ -117,7 +117,7 @@ export function Gate() {
           <button className="link" onClick={async () => {
             if (!email.trim()) return toast('Bitte zuerst die E-Mail-Adresse eintragen', 'err');
             try { await repo.resetPassword(email.trim()); toast('E-Mail zum Zurücksetzen wurde gesendet'); } catch (e: any) { toast(e.message, 'err'); }
-          }}>Passwort vergessen?</button> · <button className="link" onClick={() => setByCode(true)}>Mit Benutzercode anmelden</button>
+          }}>Passwort vergessen?</button> · <button className="link" onClick={() => setByCode(true)}>Mit Benutzername anmelden</button>
         </p>
       </Box>
     );

@@ -334,7 +334,7 @@ export class DemoRepo implements Repo {
     this.guard(venueId, 'members');
     const db = this.read(); const m = db.members.find(x => x.venueId === venueId && x.userId === userId); if (m) Object.assign(m, patch); this.write(db);
   }
-  /* ---------- Benutzer mit Benutzercode ---------- */
+  /* ---------- Benutzer mit Benutzername (ohne E-Mail) ---------- */
   async venueByLoginCode(code: string) {
     const c = code.trim().toLowerCase();
     const v = Object.values(this.read().data).find(d => d.venue.loginCode === c);
@@ -342,8 +342,8 @@ export class DemoRepo implements Repo {
   }
   async setVenueLoginCode(venueId: string, code: string | null) {
     this.guard(venueId, 'venue');
-    if (code && !FIRM_RE.test(code)) throw new RepoError('other', 'Ungültiges Firmenkürzel');
-    if (code && Object.values(this.read().data).some(d => d.venue.id !== venueId && d.venue.loginCode === code)) throw new RepoError('other', `Das Firmenkürzel „${code}“ ist schon vergeben.`);
+    if (code && !FIRM_RE.test(code)) throw new RepoError('other', 'Ungültige Firma für die Anmeldung');
+    if (code && Object.values(this.read().data).some(d => d.venue.id !== venueId && d.venue.loginCode === code)) throw new RepoError('conflict', `Die Firma „${code}“ ist schon vergeben.`);
     this.mutate(venueId, d => { d.venue.loginCode = code; });
   }
   private codeAdmin(venueId: string) {
@@ -356,7 +356,7 @@ export class DemoRepo implements Repo {
     const code = u.code.trim().toLowerCase();
     const err = codeError(code) ?? passwordError(u.password); if (err) throw new RepoError('other', err);
     const db = this.read();
-    if (db.members.some(m => m.venueId === venueId && m.loginCode === code)) throw new RepoError('other', `Der Benutzercode „${code}“ ist in diesem Betrieb schon vergeben`);
+    if (db.members.some(m => m.venueId === venueId && m.loginCode === code)) throw new RepoError('other', `Der Benutzername „${code}“ ist in diesem Betrieb schon vergeben`);
     db.members.push({ venueId, userId: newId(), email: loginEmail(code, venueId), role: u.role, name: u.name.trim() || code, loginCode: code, password: u.password, pwChange: true });
     this.write(db);
   }
@@ -364,13 +364,13 @@ export class DemoRepo implements Repo {
     this.codeAdmin(venueId);
     const err = passwordError(password); if (err) throw new RepoError('other', err);
     const db = this.read(); const m = db.members.find(x => x.venueId === venueId && x.userId === userId && x.loginCode);
-    if (!m) throw new RepoError('other', 'Nur bei Benutzern mit Benutzercode möglich');
+    if (!m) throw new RepoError('other', 'Nur bei Benutzern mit Benutzername möglich');
     m.password = password; m.pwChange = true; this.write(db);
   }
   async deleteCodeUser(venueId: string, userId: string) {
     const me = this.codeAdmin(venueId);
     const db = this.read(); const m = db.members.find(x => x.venueId === venueId && x.userId === userId && x.loginCode);
-    if (!m) throw new RepoError('other', 'Nur bei Benutzern mit Benutzercode möglich');
+    if (!m) throw new RepoError('other', 'Nur bei Benutzern mit Benutzername möglich');
     if (m.email === me.email) throw new RepoError('other', 'Sich selbst entfernen geht nicht');
     db.members = db.members.filter(x => x.email !== m.email); this.write(db);
   }

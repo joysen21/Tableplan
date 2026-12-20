@@ -1,5 +1,5 @@
-// Supabase Edge Function „benutzer“: Admin legt Benutzer mit Benutzercode + Passwort an,
-// setzt Passwörter neu und löscht Code-Benutzer. Der service_role-Schlüssel existiert nur hier
+// Supabase Edge Function „benutzer“: Admin legt Benutzer mit Benutzername + Passwort an,
+// setzt Passwörter neu und löscht Benutzer ohne E-Mail. Der service_role-Schlüssel existiert nur hier
 // (von Supabase automatisch als Umgebungsvariable bereitgestellt), nie im Browser.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -34,7 +34,7 @@ Deno.serve(async req => {
     if (me?.role !== 'admin') return reply(403, { error: 'Nur der Admin darf Benutzer verwalten' });
 
     const pwOk = (p: unknown) => typeof p === 'string' && p.length >= 8 && p.length <= 72;
-    // Ziel muss ein Code-Benutzer dieses Betriebs sein (E-Mail-Benutzer gehören evtl. auch anderen Betrieben)
+    // Ziel muss ein Benutzer ohne E-Mail dieses Betriebs sein (E-Mail-Benutzer gehören evtl. auch anderen Betrieben)
     async function codeMember(userId: string) {
       if (!UUID.test(userId)) return null;
       const { data } = await admin.from('members').select('user_id, login_code').eq('venue_id', venueId).eq('user_id', userId).maybeSingle();
@@ -44,16 +44,16 @@ Deno.serve(async req => {
     if (b.action === 'create') {
       const code = String(b.code ?? '').trim().toLowerCase();
       const name = String(b.name ?? '').trim().slice(0, 80);
-      if (!CODE.test(code)) return reply(400, { error: 'Benutzercode: 3–32 Zeichen, nur a–z, 0–9, Punkt, Binde- und Unterstrich' });
+      if (!CODE.test(code)) return reply(400, { error: 'Benutzername: 3–32 Zeichen, nur a–z, 0–9, Punkt, Binde- und Unterstrich' });
       if (!ROLES.includes(b.role)) return reply(400, { error: 'Unbekannte Rolle' });
       if (!pwOk(b.password)) return reply(400, { error: 'Passwort: mindestens 8 Zeichen' });
       const { data: taken } = await admin.from('members').select('user_id').eq('venue_id', venueId).eq('login_code', code).maybeSingle();
-      if (taken) return reply(409, { error: `Der Benutzercode „${code}“ ist in diesem Betrieb schon vergeben` });
+      if (taken) return reply(409, { error: `Der Benutzername „${code}“ ist in diesem Betrieb schon vergeben` });
       const email = loginEmail(code, venueId);
       const { data: created, error } = await admin.auth.admin.createUser({
         email, password: b.password, email_confirm: true, user_metadata: { name, login_code: code, venue_id: venueId, pw_change: true },
       });
-      if (error || !created.user) return reply(400, { error: /already|registered|exists/i.test(error?.message ?? '') ? `Der Benutzercode „${code}“ ist schon vergeben` : error?.message ?? 'Anlegen fehlgeschlagen' });
+      if (error || !created.user) return reply(400, { error: /already|registered|exists/i.test(error?.message ?? '') ? `Der Benutzername „${code}“ ist schon vergeben` : error?.message ?? 'Anlegen fehlgeschlagen' });
       const { error: e2 } = await admin.from('members').insert({ venue_id: venueId, user_id: created.user.id, role: b.role, name: name || code, email, login_code: code });
       if (e2) { await admin.auth.admin.deleteUser(created.user.id); return reply(400, { error: e2.message }); }
       return reply(200, { userId: created.user.id });
@@ -61,7 +61,7 @@ Deno.serve(async req => {
 
     if (b.action === 'password') {
       const m = await codeMember(String(b.userId ?? ''));
-      if (!m) return reply(404, { error: 'Nur bei Benutzern mit Benutzercode möglich' });
+      if (!m) return reply(404, { error: 'Nur bei Benutzern mit Benutzername möglich' });
       if (!pwOk(b.password)) return reply(400, { error: 'Passwort: mindestens 8 Zeichen' });
       const { data: u } = await admin.auth.admin.getUserById(m.user_id);
       const { error } = await admin.auth.admin.updateUserById(m.user_id, { password: b.password, user_metadata: { ...(u?.user?.user_metadata ?? {}), pw_change: true } });
@@ -71,7 +71,7 @@ Deno.serve(async req => {
 
     if (b.action === 'delete') {
       const m = await codeMember(String(b.userId ?? ''));
-      if (!m) return reply(404, { error: 'Nur bei Benutzern mit Benutzercode möglich' });
+      if (!m) return reply(404, { error: 'Nur bei Benutzern mit Benutzername möglich' });
       if (m.user_id === who.user.id) return reply(400, { error: 'Sich selbst entfernen geht nicht' });
       const { error } = await admin.auth.admin.deleteUser(m.user_id); // Mitgliedschaft fällt per Kaskade weg
       if (error) return reply(400, { error: error.message });

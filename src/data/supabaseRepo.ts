@@ -136,19 +136,19 @@ export class SupabaseRepo implements Repo {
   async updateMember(venueId: string, userId: string, patch: { role?: Role; name?: string }) {
     await run(this.sb.from('members').update(patch).eq('venue_id', venueId).eq('user_id', userId));
   }
-  /* ---------- Benutzer mit Benutzercode ---------- */
+  /* ---------- Benutzer mit Benutzername (ohne E-Mail) ---------- */
   async venueByLoginCode(code: string) {
     try { return (await run<{ id: string; name: string } | null>(this.sb.rpc('venue_by_login_code', { p_code: code }))) ?? null; }
     catch (e: any) {
-      if (/PGRST202|42883|Could not find the function/.test(String(e?.message) + (e?.code ?? ''))) throw new RepoError('other', 'Anmeldung mit Benutzercode ist noch nicht eingerichtet.');
+      if (/PGRST202|42883|Could not find the function/.test(String(e?.message) + (e?.code ?? ''))) throw new RepoError('other', 'Anmeldung mit Benutzername ist noch nicht eingerichtet.');
       throw e;
     }
   }
   async setVenueLoginCode(venueId: string, code: string | null) {
     const { error } = await this.sb.from('venues').update({ login_code: code }).eq('id', venueId);
     if (error) {
-      if (/login_code/.test(error.message) && /column|schema cache/i.test(error.message)) throw new RepoError('other', 'Benutzercodes sind in der Datenbank noch nicht eingerichtet (Migration 20261106000000_benutzercode.sql im Supabase SQL Editor ausführen).');
-      if (error.code === '23505') throw new RepoError('other', `Das Firmenkürzel „${code}“ ist schon vergeben.`);
+      if (/login_code/.test(error.message) && /column|schema cache/i.test(error.message)) throw new RepoError('other', 'Benutzernamen sind in der Datenbank noch nicht eingerichtet (Migration 20261106000000_benutzercode.sql im Supabase SQL Editor ausführen).');
+      if (error.code === '23505') throw new RepoError('conflict', `Die Firma „${code}“ ist schon vergeben.`);
       throw new RepoError('other', error.message);
     }
   }

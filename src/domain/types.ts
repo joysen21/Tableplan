@@ -38,7 +38,7 @@ export interface Venue { id: string; name: string; modules: ModuleKey[]; rosterS
   passSettings?: PassSettings;
   /** Morgenpost: Titel, Zyklusstart, Wetterort */
   morningSettings?: MorningSettings;
-  /** Firmenkürzel für die Anmeldung mit Benutzercode */
+  /** Firma (Kürzel) für die Anmeldung mit Benutzername */
   loginCode?: string | null }
 
 /* ---------- Bestellliste (Modul) ---------- */
@@ -102,7 +102,7 @@ export interface PassCall {
   calledAt: string; readyAt: string | null; servedAt: string | null; updatedAt?: string;
 }
 
-/** loginCode gesetzt = Benutzer mit Benutzercode + Passwort (vom Admin angelegt) */
+/** loginCode gesetzt = Benutzer mit Benutzername + Passwort, ohne E-Mail (vom Admin angelegt) */
 export interface Member { userId: string; role: Role; name: string; email: string; loginCode?: string | null }
 
 export interface Room { id: string; name: string; width: number; height: number; backgroundUrl: string | null; sort: number }

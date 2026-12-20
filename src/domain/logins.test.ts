@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { codeError, firmError, firmSlug, isCodeEmail, loginEmail, passwordError, suggestCode, wordPassword } from './logins';
+import { codeError, firmCandidates, firmError, firmSlug, isCodeEmail, loginEmail, passwordError, suggestCode, wordPassword } from './logins';
 
-describe('Benutzercode', () => {
+describe('Benutzername', () => {
   it('Vorschläge', () => {
     expect(firmSlug('Hotel Sonnenhof – Restaurant')).toBe('hotel-sonnenhof-restaurant');
     expect(firmSlug('Gasthof Über­wasser')).toMatch(/^gasthof-ueber/);
@@ -11,6 +11,14 @@ describe('Benutzercode', () => {
     expect(suggestCode('Jürgen Öhler', [])).toBe('juergen.o');
     expect(suggestCode('Bo', [])).toBe('bo1');
     expect(suggestCode('', [])).toBe('');
+  });
+  it('Firma automatisch: aus dem Namen, bei Doppelung mit Nummer, immer gültig', () => {
+    expect(firmCandidates('Hotel Sonnenhof', 3)).toEqual(['hotel-sonnenhof', 'hotel-sonnenhof-2', 'hotel-sonnenhof-3']);
+    expect(firmCandidates('AB', 2)).toEqual(['ab-betrieb', 'ab-betrieb-2']);
+    expect(firmCandidates('!!', 1)).toEqual(['betrieb']);
+    const lang = firmCandidates('Hotel Sonnenhof Restaurant Bar und Wellness am See');
+    expect(lang).toHaveLength(9);
+    for (const c of lang) expect(firmError(c)).toBeNull();
   });
   it('Prüfungen', () => {
     expect(codeError('max.k')).toBeNull();

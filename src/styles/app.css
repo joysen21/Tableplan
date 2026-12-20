@@ -1101,6 +1101,7 @@ table.pub-team .pub-shift{white-space:normal}
 .cred-slip dd{margin:0}
 .cred-slip code{font-size:15px;font-weight:600}
 .firm-line{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.firm-code{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 
 /* ---------- Morgenpost ---------- */
 .mp-head{margin-bottom:12px;gap:10px}

@@ -74,21 +74,21 @@ function Members() {
         <div key={m.userId} className="row mb8 member-row">
           <div className="m-name"><Field label="" value={m.name} onCommit={v => act(() => repo.updateMember(d.venue.id, m.userId, { name: v }))} /></div>
           {m.loginCode
-            ? <span className="muted m-email" title="Benutzercode">Code: <code>{m.loginCode}</code></span>
+            ? <span className="muted m-email" title="Anmeldung mit Benutzername, ohne E-Mail">Benutzername: <code>{m.loginCode}</code></span>
             : <span className="muted m-email" title={m.email}>{m.email}</span>}
           {m.loginCode && <button className="btn small icon" aria-label={`Passwort neu setzen ${m.name}`} title="Passwort neu setzen" onClick={() => setReset(m)}><KeyRound /></button>}
           <select className="m-role" aria-label={`Rolle ${m.name}`} value={m.role} disabled={m.userId === user.id} onChange={e => act(() => repo.updateMember(d.venue.id, m.userId, { role: e.target.value as Role }))}>
             {ROLES.map(r => <option key={r} value={r}>{t(r)}</option>)}</select>
           <button className="btn small icon danger" disabled={m.userId === user.id} aria-label="Benutzer entfernen" title="Benutzer entfernen" onClick={async () => {
             if (m.loginCode) {
-              if (await confirmDialog('Benutzer löschen?', [`${m.name} (Code ${m.loginCode}) wird gelöscht und kann sich nicht mehr anmelden.`], 'Löschen', true)) act(() => repo.deleteCodeUser(d.venue.id, m.userId), 'Gelöscht');
+              if (await confirmDialog('Benutzer löschen?', [`${m.name} (Benutzername ${m.loginCode}) wird gelöscht und kann sich nicht mehr anmelden.`], 'Löschen', true)) act(() => repo.deleteCodeUser(d.venue.id, m.userId), 'Gelöscht');
             } else if (await confirmDialog('Benutzer entfernen?', [`${m.name} (${m.email}) verliert den Zugriff auf diesen Betrieb.`], 'Entfernen', true)) act(() => repo.removeMember(d.venue.id, m.userId), 'Entfernt');
           }}><X /></button>
         </div>
       ))}
       {cred && <CredentialSlip c={cred.c} title={cred.title} onClose={() => setCred(null)} />}
       {reset && <ResetPassword m={reset} onClose={() => setReset(null)} onDone={c => { setReset(null); setCred({ c, title: 'Neues Passwort gesetzt – bitte weitergeben' }); toast('Passwort neu gesetzt'); }} />}
-      <h4 style={{ margin: '14px 0 6px' }}>Benutzer mit Benutzercode anlegen</h4>
+      <h4 style={{ margin: '14px 0 6px' }}>Benutzer mit Benutzername anlegen</h4>
       <FirmCode />
       <div className="mt8"><CodeUserForm members={list} onCreated={c => { setCred({ c }); toast('Benutzer angelegt'); load(); }} /></div>
       <h4 style={{ margin: '18px 0 6px' }}>Benutzer per E-Mail hinzufügen</h4>
