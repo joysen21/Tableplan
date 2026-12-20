@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './helpers';
+import { expect, goView, test } from './helpers';
 
 async function loginDemo(page: Page, who = 'Anna (Admin)') {
   await page.goto('/?demo');
@@ -91,7 +91,7 @@ test('Zeitleiste: Balken verschieben', async ({ page }) => {
 
 test('Hotel: festen Tisch per Ziehen zuweisen', async ({ page }) => {
   await loginDemo(page);
-  await page.getByRole('link', { name: 'Hotelgäste' }).click();
+  await goView(page, 'Hotelgäste');
   const chip = page.locator('[data-chip]').first();
   await expect(chip).toBeVisible();
   const cb = (await chip.boundingBox())!;
